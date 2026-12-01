@@ -582,7 +582,7 @@ header{position:relative;padding-right:118px}
 #tool-card .playRow .strEnd:last-of-type{order:1}
 #tool-card .playRow .strBtns{order:2;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:5px;flex:1}
 #tool-card .playRow .strEnd:first-of-type{order:3}
-#tool-card .playRow .strBtns button{flex:1;min-height:44px;min-width:0;width:calc(48% + var(--k)*10.4%);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:1.35rem;font-weight:800;border-radius:12px;border:2px solid color-mix(in srgb,var(--loud) 50%,var(--line));color:var(--ink);
+#tool-card .playRow .strBtns button{flex:1;min-height:44px;min-width:0;width:calc(44% + var(--k)*8%);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:1.35rem;font-weight:800;border-radius:12px;border:2px solid color-mix(in srgb,var(--loud) 50%,var(--line));color:var(--ink);
   background:color-mix(in srgb,var(--loud) calc(var(--k)*14%),var(--panel))}
 #tool-card .playRow .strBtns button i{width:calc(6px + var(--k)*3px);height:calc(6px + var(--k)*3px);opacity:.8}
 #tool-card .playRow .strBtns button[aria-pressed="true"]{background:var(--loud);border-color:var(--ink);border-width:3px;color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--loud) 35%,transparent);transform:translateX(-4px)}
@@ -593,7 +593,7 @@ header{position:relative;padding-right:118px}
   #tool-card .playRow .strRow > b{align-self:center}
   #tool-card .playRow .strEnd{display:none}
   #tool-card .playRow .strBtns{flex-direction:row;align-items:flex-end}
-  #tool-card .playRow .strBtns button{width:auto;flex:1;height:calc(34px + var(--k)*7px);min-height:0;justify-content:center;flex-direction:column;padding:2px 0}
+  #tool-card .playRow .strBtns button{width:auto;flex:1;height:calc(32px + var(--k)*5px);min-height:0;justify-content:center;flex-direction:column;padding:2px 0}
   #tool-card .playRow .strBtns button[aria-pressed="true"]{transform:translateY(-4px)}
   #tool-card .playRow .strBtns button[aria-pressed="true"]::after{content:"▲"}
 }
@@ -793,6 +793,11 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 .cardInstBox.rec button.hit{animation:recBlow .5s ease-out}
 @keyframes recBlow{0%{box-shadow:0 0 0 8px color-mix(in srgb,var(--z2) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.cardInstBox.piano button.hit,.cardInstBox.rec button.hit{animation:none}}
+
+/* 세기 7칸: 칸 높이 조금 줄이기 */
+#tool-card .playRow .strBtns{gap:4px}
+#tool-card .playRow .strBtns button{min-height:36px;font-size:1.2rem}
+@media (max-width:700px){#tool-card .playRow .strBtns button{min-width:0;padding:2px 0;font-size:1.05rem}}
 </style>
 </head>
 <body>
@@ -2936,6 +2941,11 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
       [30,38,46,54,62,70,78].map((x,i)=>'<line x1="'+x+'" y1="'+(12+(x-16)*0.2).toFixed(1)+'" x2="'+x+'" y2="'+(26+(84-x)*1.21).toFixed(1)+'" stroke="'+(i===0?"#d32f2f":i===3?"#1e63c6":"#c9a227")+'" stroke-width="2.2"/>').join("")+
       '<path d="M86 28 L26 96" stroke="var(--wood2)" stroke-width="8" stroke-linecap="round"/><path d="M16 12 Q52 0 88 28" fill="none" stroke="var(--woodD)" stroke-width="7" stroke-linecap="round"/><rect x="11" y="10" width="9" height="86" rx="4" fill="var(--wood)" stroke="var(--woodD)" stroke-width="1.5"/></svg>'}
 ,
+    piano:{name:"피아노", part:"건반", only1:true, svg:'<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="3" y="8" width="114" height="66" rx="7" fill="#2b2b2b"/><rect x="8" y="14" width="104" height="8" rx="2" fill="#7a1f2b"/>'+
+      [0,1,2,3,4,5,6].map(i=>'<rect x="'+(9+i*14.6).toFixed(1)+'" y="25" width="13.6" height="44" rx="2" fill="#fff" stroke="#999" stroke-width=".8"/>').join("")+
+      [0,1,3,4,5].map(i=>'<rect x="'+(9+(i+1)*14.6-4.3).toFixed(1)+'" y="25" width="8.6" height="26" rx="1.5" fill="#111"/>').join("")+'</svg>'},
+    rec:{name:"리코더", part:"구멍", only1:true, svg:'<svg viewBox="0 0 120 80" aria-hidden="true"><g transform="rotate(-22 60 40)"><rect x="6" y="32" width="108" height="16" rx="8" fill="#efe2c4" stroke="#b39a6a" stroke-width="2"/><path d="M6 32h16v16H6z" fill="#d8c49a"/><rect x="24" y="36" width="5" height="3" fill="#6b5330"/>'+
+      [44,54,64,74,84,94,104].map((x,i)=>'<circle cx="'+x+'" cy="40" r="3.4" fill="'+(i<4?"#3b2a14":"none")+'" stroke="#3b2a14" stroke-width="1.4"/>').join("")+'</g></svg>'},
     cup:{name:"물컵 실로폰", ro:"으로", part:"컵", svg:'<svg viewBox="0 0 124 84" aria-hidden="true">'+
       [0.86,0.64,0.44,0.24].map((w,i)=>{const x=8+i*28,y=18,h=56,wy=y+h*(1-w);return '<path d="M'+x+' '+y+' L'+(x+2)+' '+(y+h)+' Q'+(x+11)+' '+(y+h+3)+' '+(x+20)+' '+(y+h)+' L'+(x+22)+' '+y+'" fill="#e9f5fc" stroke="#7fb3d5" stroke-width="2"/>'+
         '<path d="M'+(x+0.9+ (1-w)*1)+' '+wy.toFixed(1)+' L'+(x+21.1-(1-w)*1)+' '+wy.toFixed(1)+' L'+(x+20)+' '+(y+h)+' Q'+(x+11)+' '+(y+h+3)+' '+(x+2)+' '+(y+h)+' Z" fill="'+["#e53935","#fb8c00","#43a047","#1e88e5"][i]+'" opacity=".75"/>';}).join("")+
@@ -2970,6 +2980,10 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
          hi:"긴 음판부터 짧은 음판 쪽으로 차례로 쳐요.", lo:"짧은 음판부터 긴 음판 쪽으로 차례로 쳐요."},
     kal:{up:"건반을 처음엔 살짝, 갈수록 점점 세게 튕겨요.", down:"건반을 처음엔 세게, 갈수록 점점 약하게 튕겨요.",
          hi:"가운데 긴 건반부터 바깥쪽 짧은 건반 쪽으로 차례로 튕겨요.", lo:"바깥쪽 짧은 건반부터 가운데 긴 건반 쪽으로 차례로 튕겨요."},
+    piano:{up:"건반을 처음엔 살살, 갈수록 점점 세게 눌러요.", down:"건반을 처음엔 세게, 갈수록 점점 살살 눌러요.",
+         hi:"왼쪽 건반부터 오른쪽 건반 쪽으로 차례로 눌러요.", lo:"오른쪽 건반부터 왼쪽 건반 쪽으로 차례로 눌러요."},
+    rec:{up:"처음엔 살살, 갈수록 점점 세게 불어요.", down:"처음엔 세게, 갈수록 점점 살살 불어요.",
+         hi:"구멍을 많이 막은 소리부터 적게 막은 소리로 차례로 불어요.", lo:"구멍을 적게 막은 소리부터 많이 막은 소리로 차례로 불어요."},
     uke:{up:"줄을 처음엔 살짝, 갈수록 점점 세게 튕겨요.", down:"줄을 처음엔 세게, 갈수록 점점 약하게 튕겨요.",
          hi:"줄을 누르는 손가락을 몸통 쪽으로 한 칸씩 옮기며 튕겨요.", lo:"줄을 누르는 손가락을 머리 쪽으로 한 칸씩 옮기며 튕겨요."},
     cup:{up:"컵을 처음엔 살살, 갈수록 점점 세게 쳐요.", down:"컵을 처음엔 세게, 갈수록 점점 약하게 쳐요.",
@@ -2981,7 +2995,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     const P=CARD_INST[i].part, out=[];
     if(S.turn && S.h) return S.h>0 ? "낮은 소리에서 시작해 점점 높게 올라갔다가, 3번째부터 다시 낮게 내려와요. 산 ⛰️ 모양!"
                                    : "높은 소리에서 시작해 점점 낮게 내려갔다가, 3번째부터 다시 높게 올라가요. 골짜기 모양!";
-    if(S.turn && S.d) return (i==="rec"?"같은 소리를 불면서":i==="piano"?"같은 건반을 누르면서":"같은 "+P+"을 치면서")+" 세기 버튼을 "+(S.d>0?"🔈1 → 3 → 🔊5 → 3 → 🔈1 처럼 커졌다가 다시 작게":"🔊5 → 3 → 🔈1 → 3 → 🔊5 처럼 작아졌다가 다시 크게")+" 바꿔요.";
+    if(S.turn && S.d) return (i==="rec"?"같은 소리를 불면서":i==="piano"?"같은 건반을 누르면서":"같은 "+P+"을 치면서")+" 세기 버튼을 "+(S.d>0?"🔈1 → 4 → 🔊7 → 4 → 🔈1 처럼 커졌다가 다시 작게":"🔊7 → 4 → 🔈1 → 4 → 🔊7 처럼 작아졌다가 다시 크게")+" 바꿔요.";
     if(S.h && i==="piano") out.push(S.h>0?"왼쪽 건반부터 오른쪽 건반으로 차례로 눌러요.":"오른쪽 건반부터 왼쪽 건반으로 차례로 눌러요.");
     else if(S.h && i==="rec") out.push(S.h>0?"구멍을 많이 막은 왼쪽부터 적게 막은 오른쪽으로 차례로 불어요.":"구멍을 적게 막은 오른쪽부터 많이 막은 왼쪽으로 차례로 불어요.");
     else if(S.h && i==="uke") out.push(S.h>0?"줄을 누르는 자리를 왼쪽(머리 쪽)부터 오른쪽(몸통 쪽)으로 한 칸씩 옮기며 쳐요.":"줄을 누르는 자리를 오른쪽(몸통 쪽)부터 왼쪽(머리 쪽)으로 한 칸씩 옮기며 쳐요.");
@@ -2989,7 +3003,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     else if(S.h && i==="harp") out.push(S.h>0?"왼쪽 긴 줄부터 오른쪽 짧은 줄로 차례로 튕겨요.":"오른쪽 짧은 줄부터 왼쪽 긴 줄로 차례로 튕겨요.");
     else if(S.h) out.push(i==="glk" ? (S.h>0?"왼쪽 긴 음판부터 오른쪽 짧은 음판으로 차례로 쳐요.":"오른쪽 짧은 음판부터 왼쪽 긴 음판으로 차례로 쳐요.")
                                : (S.h>0?"가운데 긴 건반부터 바깥쪽 짧은 건반으로, 번호 ①→②→③… 순서로 튕겨요.":"바깥쪽 짧은 건반부터 가운데 긴 건반으로, 번호 ⑤→④→③… 순서로 튕겨요."));
-    if(S.d) out.push((S.h?"그리고 ":i==="rec"?"같은 소리를 불면서, ":i==="piano"?"같은 건반을 누르면서, ":"같은 "+P+"을 치면서, ")+(i==="rec"?"불":"칠")+" 때마다 세기 버튼을 "+(S.d>0?"🔈1 → 2 → 3 → 4 → 🔊5 로 올려요.":"🔊5 → 4 → 3 → 2 → 🔈1 로 내려요."));
+    if(S.d) out.push((S.h?"그리고 ":i==="rec"?"같은 소리를 불면서, ":i==="piano"?"같은 건반을 누르면서, ":"같은 "+P+"을 치면서, ")+(i==="rec"?"불":"칠")+" 때마다 세기 버튼을 "+(S.d>0?"🔈1 → 3 → 5 → 6 → 🔊7 처럼 계속 올려요.":"🔊7 → 6 → 5 → 3 → 🔈1 처럼 계속 내려요."));
     return out.join(" ");
   }
   function cardLearn(i,S){
@@ -2999,7 +3013,8 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     return "📖 "+out.join(" ");
   }
   const TAPS_N=5;
-  const STR_VOL=[0,0.025,0.07,0.16,0.32,0.6];      // 세기 1~5
+  const STR_MAX=7;
+  const STR_VOL=[0,0.02,0.035,0.06,0.11,0.19,0.34,0.6];      // 세기 1~7 (한 칸마다 약 1.8배)
   const C5=523.25, hzSemi=s=>C5*Math.pow(2,s/12);
   // 글로켄슈필: 왼쪽(긴 음판, 낮은 소리) → 오른쪽(짧은 음판, 높은 소리)
   const GLK_KEYS=[["도",0,"#e53935"],["레",2,"#fb8c00"],["미",4,"#f9a825"],["파",5,"#43a047"],["솔",7,"#00acc1"],["라",9,"#1e88e5"],["시",11,"#5e35b1"],["높은 도",12,"#d81b60"]];
@@ -3008,7 +3023,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   const CIRC="①②③④⑤⑥⑦⑧⑨";
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=3, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1, instOn=null, redrawUsed=false, turnCard=false;
+  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=4, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1, instOn=null, redrawUsed=false, turnCard=false;
   cardLv=3; try{ const v=+(localStorage.getItem("meterCard_lv3")||3); cardLv=[1,2,3].includes(v)?v:3; }catch(e){}
 
   function stepShow(n){ document.querySelectorAll("#stepBar li").forEach(li=>{ const k=+li.dataset.st; li.className=k<n?"done":k===n?"now":""; }); }
@@ -3069,11 +3084,11 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   instShow();
 
   // 세기 버튼
-  for(let k=1;k<=5;k++){
+  for(let k=1;k<=STR_MAX;k++){
     const b=document.createElement("button"); b.type="button"; b.dataset.s=k;
     b.innerHTML="<i></i><span></span>"; b.querySelector("span").textContent=k; b.querySelector("i").style.setProperty("--k",k);
-    b.setAttribute("aria-label","세기 "+k+(k===1?" (가장 약하게)":k===5?" (가장 세게)":""));
-    b.addEventListener("click",()=>{ cardStr=k; strShow(); if(!cardBusy && !cardTaps) $("cardTapInfo").textContent="세기 "+k+(k===1?" (가장 약하게)":k===5?" (가장 세게)":"")+"로 쳐 볼까요? 악기를 눌러 보세요!"; });
+    b.setAttribute("aria-label","세기 "+k+(k===1?" (가장 약하게)":k===STR_MAX?" (가장 세게)":""));
+    b.addEventListener("click",()=>{ cardStr=k; strShow(); if(!cardBusy && !cardTaps) $("cardTapInfo").textContent="세기 "+k+(k===1?" (가장 약하게)":k===STR_MAX?" (가장 세게)":"")+"로 쳐 볼까요? 악기를 눌러 보세요!"; });
     $("strBtns").append(b);
   }
   function strShow(){ document.querySelectorAll("#strBtns button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===cardStr))); }
@@ -3160,7 +3175,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     $("cardHintTxt").hidden=true; $("cardHintTxt").textContent="💡 "+cardTip(cardCur.i,S);
     $("cardHint").disabled=false; $("cardHint").textContent="💡 힌트 보기";
     cardBuildInst(cardCur.i);
-    cardTaps=null; cardData=null; cardStr=3; strShow(); cardSlots();
+    cardTaps=null; cardData=null; cardStr=4; strShow(); cardSlots();
     $("cardPlay").hidden=false; resShow(false);
     $("tool-card").classList.add("hasCard"); stepShow(2);
     $("cardHint").hidden=false; $("cardDraw").textContent=redrawUsed?"🔒 다른 카드 다 썼어요":"🔄 다른 카드 (1번만)"; $("cardDraw").disabled=redrawUsed;
@@ -3178,7 +3193,9 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     turnCard=true;
     const deck=Object.keys(CARD_SND).filter(k=>CARD_SND[k].lv<=cardLv), insts=instOn.slice();
     let n, tries=0;
-    do{ n={i:insts[Math.floor(Math.random()*insts.length)], s:deck[Math.floor(Math.random()*deck.length)]}; tries++; }
+    do{ const ii=insts[Math.floor(Math.random()*insts.length)];
+        const dk=CARD_INST[ii].only1 ? deck.filter(k=>!(CARD_SND[k].h && CARD_SND[k].d)) : deck;
+        n={i:ii, s:dk[Math.floor(Math.random()*dk.length)]}; tries++; }
     while(cardLast && n.i===cardLast.i && n.s===cardLast.s && tries<20);
     n.gold=Math.random()<0.16;
     cardCur=cardLast=n;
@@ -3233,10 +3250,10 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     const S=CARD_SND[cardCur.s], kal=cardCur.i==="kal";
     let semis = S.h ? [0,2,4,5,7] : (kal?[0,0,0,0,0]:[7,7,7,7,7]);
     if(S.h<0) semis=semis.slice().reverse();
-    let lvs = S.d ? [1,2,3,4,5] : [3,3,3,3,3];
+    let lvs = S.d ? [1,3,5,6,7] : [4,4,4,4,4];
     if(S.d<0) lvs=lvs.slice().reverse();
     if(S.turn&&S.h) semis = S.h>0?[0,4,7,4,0]:[7,4,0,4,7];
-    if(S.turn&&S.d) lvs = S.d>0?[1,3,5,3,1]:[5,3,1,3,5];
+    if(S.turn&&S.d) lvs = S.d>0?[1,4,7,4,1]:[7,4,1,4,7];
     cardBusy=true; ["cardDemo","cardGo","cardDraw"].forEach(id=>$(id).disabled=true);
     $("cardTapInfo").textContent="👀 잘 보고 들어 보세요!";
     const keep=cardStr;
@@ -3371,7 +3388,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     if(!taps.length){ c.fillText(cardTaps?"악기를 치면 점이 찍혀요.":"‘▶ 도전 시작’을 누르면 기록해요.",(L+R)/2,(T+B)/2); return; }
     const X=i=>L+(R-L)*(i+0.5)/TAPS_N;
     let Y;
-    if(byLv) Y=v=>B-(v-0.5)/5*(B-T);
+    if(byLv) Y=v=>B-(v-0.5)/STR_MAX*(B-T);
     else { const lo=Math.log2(hzSemi(-1)), hi=Math.log2(hzSemi(15)); Y=v=>B-(Math.log2(v)-lo)/(hi-lo)*(B-T); }
     const col=css(byLv?"--loud":"--trace");
     const pts=taps.map((t,i)=>[X(i), Y(byLv?t.lv:t.f)]);
@@ -3386,7 +3403,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   (function(){
     const rows=Object.keys(CARD_INST).map(i=>"<tr><th>"+CARD_INST[i].name+"</th>"+["up","down","hi","lo"].map(s=>"<td>"+CARD_HINT[i][s]+"</td>").join("")+"</tr>").join("");
     $("cardSum").innerHTML="<table><thead><tr><th>악기</th><th>세기 점점 크게</th><th>세기 점점 작게</th><th>높낮이 점점 높게</th><th>높낮이 점점 낮게</th></tr></thead><tbody>"+rows+"</tbody></table>"+
-      "<p class='small'>세게 치거나 튕기면 물체가 <b>크게 떨려서 큰 소리</b>가 나요. 떨리는 부분이 <b>짧을수록 높은 소리</b>, 길수록 낮은 소리가 나요. 물컵은 <b>물이 많을수록 낮은 소리</b>, 물이 적을수록 높은 소리가 나요. 우쿨렐레는 줄을 누르는 자리를 몸통 쪽으로 옮겨 <b>떨리는 부분을 짧게 하면 높은 소리</b>가 나요.</p>";
+      "<p class='small'>세게 치거나 튕기면 물체가 <b>크게 떨려서 큰 소리</b>가 나요. 떨리는 부분이 <b>짧을수록 높은 소리</b>, 길수록 낮은 소리가 나요. 물컵은 <b>물이 많을수록 낮은 소리</b>, 물이 적을수록 높은 소리가 나요. 피아노는 오른쪽 건반일수록, 리코더는 막은 구멍이 적을수록 높은 소리가 나요. 우쿨렐레는 줄을 누르는 자리를 몸통 쪽으로 옮겨 <b>떨리는 부분을 짧게 하면 높은 소리</b>가 나요.</p>";
   })();
   cardSlots();
   new ResizeObserver(()=>drawCard()).observe($("cardCv"));
