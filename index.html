@@ -692,6 +692,21 @@ header{position:relative;padding-right:118px}
 .cardInstBox.cup button{position:relative;align-self:flex-end;margin-bottom:6%;height:var(--h);max-height:86%;padding:0 0 10px;border:3px solid #9cc8e3;border-top-width:4px;border-radius:4px 4px 22px 22px;color:#fff;font-weight:800;font-size:clamp(.85rem,2.4vw,1.15rem);text-shadow:0 1px 2px #0009;white-space:pre-line;line-height:1.1;display:grid;align-items:end;justify-items:center;
   background:linear-gradient(to top,color-mix(in srgb,var(--c) 70%,#fff) var(--w),rgba(255,255,255,.55) var(--w));box-shadow:inset 6px 0 0 rgba(255,255,255,.45)}
 .cardInstBox.cup button .ripple{border-color:var(--c)}
+
+/* 화면 속 우쿨렐레: 왼쪽 머리 → 오른쪽 몸통, 줄 하나에 누를 자리 8칸 */
+.cardInstBox.uke{align-items:center;gap:0;background:color-mix(in srgb,var(--wood) 18%,var(--panel));padding:0;border-left:26px solid var(--woodD);border-radius:12px 22px 22px 12px;overflow:hidden}
+.cardInstBox.uke button{flex:var(--fw) 1 0;height:46%;border:0;border-left:5px solid #c9ccd1;border-radius:0;background:linear-gradient(180deg,#8a5a2b,#5b3716);position:relative;padding:0;color:#fff;font-weight:800;font-size:clamp(.8rem,2.2vw,1.1rem);line-height:1.05}
+.cardInstBox.uke button::after{content:"";position:absolute;left:-5px;right:0;top:calc(50% - 2px);height:4px;background:#efe7d2;box-shadow:0 1px 2px #0006}
+.cardInstBox.uke button span{position:absolute;left:0;right:0;bottom:6%;text-align:center;white-space:nowrap;font-size:.95em;text-shadow:0 1px 2px #000a}
+.cardInstBox.uke button.hit{animation:none}
+.cardInstBox.uke button.vib::after{background:var(--z3);height:6px;top:calc(50% - 3px);animation:ukeVib .12s linear 6}
+.cardInstBox.uke button.press::before{content:"";position:absolute;left:4px;top:calc(50% - 13px);width:26px;height:26px;border-radius:50%;background:var(--z4);box-shadow:0 0 0 3px #fff;z-index:2}
+.cardInstBox.uke .ukeBody{flex:0 0 22%;align-self:stretch;position:relative;background:radial-gradient(circle at 34% 50%,var(--hole) 0 17%,transparent 18%),radial-gradient(ellipse at 50% 50%,var(--wood) 0 64%,transparent 65%);}
+.cardInstBox.uke .ukeBody::before{content:"";position:absolute;left:0;width:72%;top:calc(50% - 2px);height:4px;background:#efe7d2}
+.cardInstBox.uke.vibOn .ukeBody::before{background:var(--z3);height:6px;top:calc(50% - 3px);animation:ukeVib .12s linear 6}
+.cardInstBox.uke .ukeBody::after{content:"";position:absolute;left:70%;top:calc(50% - 18px);width:10px;height:36px;border-radius:3px;background:var(--woodD)}
+@keyframes ukeVib{0%,100%{transform:translateY(0)}25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.cardInstBox.uke button.vib::after,.cardInstBox.uke.vibOn .ukeBody::before{animation:none}}
 </style>
 </head>
 <body>
@@ -2823,6 +2838,13 @@ header{position:relative;padding-right:118px}
       [0.86,0.64,0.44,0.24].map((w,i)=>{const x=8+i*28,y=18,h=56,wy=y+h*(1-w);return '<path d="M'+x+' '+y+' L'+(x+2)+' '+(y+h)+' Q'+(x+11)+' '+(y+h+3)+' '+(x+20)+' '+(y+h)+' L'+(x+22)+' '+y+'" fill="#e9f5fc" stroke="#7fb3d5" stroke-width="2"/>'+
         '<path d="M'+(x+0.9+ (1-w)*1)+' '+wy.toFixed(1)+' L'+(x+21.1-(1-w)*1)+' '+wy.toFixed(1)+' L'+(x+20)+' '+(y+h)+' Q'+(x+11)+' '+(y+h+3)+' '+(x+2)+' '+(y+h)+' Z" fill="'+["#e53935","#fb8c00","#43a047","#1e88e5"][i]+'" opacity=".75"/>';}).join("")+
       '<line x1="74" y1="6" x2="104" y2="14" stroke="#8a6a3d" stroke-width="3" stroke-linecap="round"/><circle cx="74" cy="6" r="4.5" fill="#455a64"/></svg>'}
+,
+    uke:{name:"우쿨렐레", part:"줄", svg:'<svg viewBox="0 0 124 80" aria-hidden="true">'+
+      '<rect x="3" y="31" width="15" height="18" rx="4" fill="var(--woodD)"/><rect x="16" y="34" width="52" height="12" fill="var(--woodD)"/>'+
+      [26,36,45,53,60].map(x=>'<line x1="'+x+'" y1="34" x2="'+x+'" y2="46" stroke="#c9ccd1" stroke-width="1.6"/>').join("")+
+      '<path d="M66 40 C66 18 90 14 92 28 C96 12 122 18 121 40 C122 62 96 68 92 52 C90 66 66 62 66 40 Z" fill="var(--wood)" stroke="var(--woodD)" stroke-width="2"/>'+
+      '<circle cx="84" cy="40" r="7" fill="var(--hole)"/><rect x="104" y="33" width="5" height="14" rx="1.5" fill="var(--woodD)"/>'+
+      [37,39.3,41.6,44].map(y=>'<line x1="8" y1="'+y+'" x2="107" y2="'+y+'" stroke="#f1ead6" stroke-width="0.9"/>').join("")+'</svg>'}
   };
   // h: 높낮이 방향(1 높게, -1 낮게, 0 상관없음), d: 세기 방향(1 크게, -1 작게, 0 상관없음)
   const CARD_SND={
@@ -2841,6 +2863,8 @@ header{position:relative;padding-right:118px}
          hi:"긴 음판부터 짧은 음판 쪽으로 차례로 쳐요.", lo:"짧은 음판부터 긴 음판 쪽으로 차례로 쳐요."},
     kal:{up:"건반을 처음엔 살짝, 갈수록 점점 세게 튕겨요.", down:"건반을 처음엔 세게, 갈수록 점점 약하게 튕겨요.",
          hi:"가운데 긴 건반부터 바깥쪽 짧은 건반 쪽으로 차례로 튕겨요.", lo:"바깥쪽 짧은 건반부터 가운데 긴 건반 쪽으로 차례로 튕겨요."},
+    uke:{up:"줄을 처음엔 살짝, 갈수록 점점 세게 튕겨요.", down:"줄을 처음엔 세게, 갈수록 점점 약하게 튕겨요.",
+         hi:"줄을 누르는 손가락을 몸통 쪽으로 한 칸씩 옮기며 튕겨요.", lo:"줄을 누르는 손가락을 머리 쪽으로 한 칸씩 옮기며 튕겨요."},
     cup:{up:"컵을 처음엔 살살, 갈수록 점점 세게 쳐요.", down:"컵을 처음엔 세게, 갈수록 점점 약하게 쳐요.",
          hi:"물이 많은 컵부터 물이 적은 컵 쪽으로 차례로 쳐요.", lo:"물이 적은 컵부터 물이 많은 컵 쪽으로 차례로 쳐요."},
     harp:{up:"줄을 처음엔 살짝, 갈수록 점점 세게 튕겨요.", down:"줄을 처음엔 세게, 갈수록 점점 약하게 튕겨요.",
@@ -2848,7 +2872,8 @@ header{position:relative;padding-right:118px}
   };
   function cardTip(i,S){
     const P=CARD_INST[i].part, out=[];
-    if(S.h && i==="cup") out.push(S.h>0?"왼쪽 물이 많은 컵부터 오른쪽 물이 적은 컵으로 차례로 쳐요.":"오른쪽 물이 적은 컵부터 왼쪽 물이 많은 컵으로 차례로 쳐요.");
+    if(S.h && i==="uke") out.push(S.h>0?"줄을 누르는 자리를 왼쪽(머리 쪽)부터 오른쪽(몸통 쪽)으로 한 칸씩 옮기며 쳐요.":"줄을 누르는 자리를 오른쪽(몸통 쪽)부터 왼쪽(머리 쪽)으로 한 칸씩 옮기며 쳐요.");
+    else if(S.h && i==="cup") out.push(S.h>0?"왼쪽 물이 많은 컵부터 오른쪽 물이 적은 컵으로 차례로 쳐요.":"오른쪽 물이 적은 컵부터 왼쪽 물이 많은 컵으로 차례로 쳐요.");
     else if(S.h && i==="harp") out.push(S.h>0?"왼쪽 긴 줄부터 오른쪽 짧은 줄로 차례로 튕겨요.":"오른쪽 짧은 줄부터 왼쪽 긴 줄로 차례로 튕겨요.");
     else if(S.h) out.push(i==="glk" ? (S.h>0?"왼쪽 긴 음판부터 오른쪽 짧은 음판으로 차례로 쳐요.":"오른쪽 짧은 음판부터 왼쪽 긴 음판으로 차례로 쳐요.")
                                : (S.h>0?"가운데 긴 건반부터 바깥쪽 짧은 건반으로, 번호 ①→②→③… 순서로 튕겨요.":"바깥쪽 짧은 건반부터 가운데 긴 건반으로, 번호 ⑤→④→③… 순서로 튕겨요."));
@@ -2857,7 +2882,7 @@ header{position:relative;padding-right:118px}
   }
   function cardLearn(i,S){
     const P=CARD_INST[i].part, out=[];
-    if(S.h) out.push(i==="cup" ? "물이 적을수록 컵이 빨리 떨려서 높은 소리, 물이 많을수록 낮은 소리가 나요." : P+"이 짧을수록 빨리 떨려서 높은 소리가 나요.");
+    if(S.h) out.push(i==="uke" ? "몸통 가까이 누를수록 떨리는 줄이 짧아져서 빨리 떨리고 높은 소리가 나요." : i==="cup" ? "물이 적을수록 컵이 빨리 떨려서 높은 소리, 물이 많을수록 낮은 소리가 나요." : P+"이 짧을수록 빨리 떨려서 높은 소리가 나요.");
     if(S.d) out.push("세게 칠수록 "+P+"이 크게 떨려서 큰 소리가 나요.");
     return "📖 "+out.join(" ");
   }
@@ -2923,21 +2948,26 @@ header{position:relative;padding-right:118px}
   // 화면 속 악기 그리기
   function cardBuildInst(kind){
     const box=$("cardInstBox"); box.textContent=""; box.className="cardInstBox "+kind; cardKeys=[];
-    const keys = kind==="cup" ? GLK_KEYS.map(([nm,s,c],i)=>({nm,s,c,h:92,w:86-i*9}))
+    const keys = kind==="uke" ? GLK_KEYS.map(([nm,s],i)=>({nm,s,fw:(1.3-i*0.07).toFixed(2)}))
+      : kind==="cup" ? GLK_KEYS.map(([nm,s,c],i)=>({nm,s,c,h:92,w:86-i*9}))
       : kind==="harp" ? GLK_KEYS.map(([nm,s],i)=>({nm,s,c:s===0||s===12?"#d32f2f":s===5?"#1e63c6":"#c9a227",h:100-i*8}))
       : kind==="glk" ? GLK_KEYS.map(([nm,s,c],i)=>({nm,s,c,h:100-i*6})) : KAL_KEYS.map(([nm,s,ord])=>({nm,s,ord,h:100-s*3}));
     keys.forEach(k=>{
       const b=document.createElement("button"); b.type="button";
-      if(kind==="cup"){ b.style.setProperty("--c",k.c); b.style.setProperty("--h",k.h+"%"); b.style.setProperty("--w",k.w+"%"); b.innerHTML="<span></span>"; b.querySelector("span").textContent=k.nm.replace("높은 ","높은\n"); }
+      if(kind==="uke"){ b.style.setProperty("--fw",k.fw); b.innerHTML="<span></span>"; b.querySelector("span").textContent=k.nm.replace("높은 ","높은 "); }
+      else if(kind==="cup"){ b.style.setProperty("--c",k.c); b.style.setProperty("--h",k.h+"%"); b.style.setProperty("--w",k.w+"%"); b.innerHTML="<span></span>"; b.querySelector("span").textContent=k.nm.replace("높은 ","높은\n"); }
       else if(kind==="harp"){ b.style.setProperty("--c",k.c); b.style.setProperty("--h",k.h+"%"); b.innerHTML="<span></span>"; b.querySelector("span").textContent=k.nm.replace("높은 ","높은\n"); }
       else if(kind==="glk"){ b.style.setProperty("--c",k.c); b.style.setProperty("--h",k.h+"%"); b.innerHTML="<span></span>"; b.querySelector("span").textContent=k.nm.replace("높은 ","높은\n"); }
       else { b.style.setProperty("--h",k.h+"%"); b.innerHTML="<span></span><small></small>"; b.querySelector("span").textContent=k.nm.replace("높은 ","높은\n"); b.querySelector("small").textContent=CIRC[k.ord-1]; }
-      b.setAttribute("aria-label",k.nm+(kind==="glk"?" 음판 치기":kind==="harp"?" 줄 튕기기":kind==="cup"?" 컵 치기":" 건반 튕기기"));
+      b.setAttribute("aria-label",k.nm+(kind==="glk"?" 음판 치기":kind==="harp"?" 줄 튕기기":kind==="cup"?" 컵 치기":kind==="uke"?" 자리 누르고 튕기기":" 건반 튕기기"));
       const f=hzSemi(k.s);
       const sound=()=>{
-        playNote(f,{vol:STR_VOL[cardStr],dur:kind==="harp"?2:kind==="cup"?1.6:1.1,kind:kind==="harp"?"harp":kind==="cup"?"glass":"pluck"});
+        playNote(f,{vol:STR_VOL[cardStr],dur:kind==="harp"?2:kind==="cup"?1.6:kind==="uke"?1.4:1.1,kind:kind==="harp"||kind==="uke"?"harp":kind==="cup"?"glass":"pluck"});
         b.style.setProperty("--amp",(0.6+cardStr*0.45)+"px");
         b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+        if(kind==="uke"){ const bs=[...box.querySelectorAll("button")], ix=bs.indexOf(b);
+          bs.forEach((x,j)=>{ x.classList.toggle("vib",j>=ix); x.classList.toggle("press",j===ix); }); box.classList.add("vibOn");
+          clearTimeout(box._t); box._t=setTimeout(()=>{ bs.forEach(x=>x.classList.remove("vib","press")); box.classList.remove("vibOn"); },900); }
         if(!still()){ const r=document.createElement("i"); r.className="ripple"; r.style.setProperty("--sz",(30+cardStr*22)+"px"); b.append(r); setTimeout(()=>r.remove(),700); }
       };
       const hit=()=>{
@@ -2951,6 +2981,7 @@ header{position:relative;padding-right:118px}
       cardKeys.push({el:b,s:k.s,nm:k.nm,sound});
       box.append(b);
     });
+    if(kind==="uke"){ const bd=document.createElement("div"); bd.className="ukeBody"; bd.setAttribute("aria-hidden","true"); box.append(bd); }
   }
   // 친 소리 5칸과 사이 화살표
   function cardSlots(){
@@ -3168,7 +3199,7 @@ header{position:relative;padding-right:118px}
   (function(){
     const rows=Object.keys(CARD_INST).map(i=>"<tr><th>"+CARD_INST[i].name+"</th>"+["up","down","hi","lo"].map(s=>"<td>"+CARD_HINT[i][s]+"</td>").join("")+"</tr>").join("");
     $("cardSum").innerHTML="<table><thead><tr><th>악기</th><th>세기 점점 크게</th><th>세기 점점 작게</th><th>높낮이 점점 높게</th><th>높낮이 점점 낮게</th></tr></thead><tbody>"+rows+"</tbody></table>"+
-      "<p class='small'>세게 치거나 튕기면 물체가 <b>크게 떨려서 큰 소리</b>가 나요. 떨리는 부분이 <b>짧을수록 높은 소리</b>, 길수록 낮은 소리가 나요. 물컵은 <b>물이 많을수록 낮은 소리</b>, 물이 적을수록 높은 소리가 나요.</p>";
+      "<p class='small'>세게 치거나 튕기면 물체가 <b>크게 떨려서 큰 소리</b>가 나요. 떨리는 부분이 <b>짧을수록 높은 소리</b>, 길수록 낮은 소리가 나요. 물컵은 <b>물이 많을수록 낮은 소리</b>, 물이 적을수록 높은 소리가 나요. 우쿨렐레는 줄을 누르는 자리를 몸통 쪽으로 옮겨 <b>떨리는 부분을 짧게 하면 높은 소리</b>가 나요.</p>";
   })();
   cardSlots();
   new ResizeObserver(()=>drawCard()).observe($("cardCv"));
