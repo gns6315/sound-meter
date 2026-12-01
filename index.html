@@ -711,6 +711,9 @@ header{position:relative;padding-right:118px}
 /* 결과 창 버튼: 하나만 있을 땐 한 줄 가득 */
 #cardResult .resBtns{display:flex}
 #cardResult .resBtns > button{flex:1 1 0}
+
+/* 되돌리기 버튼 */
+#cardUndo{background:var(--panel);border:3px solid var(--muted);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -902,6 +905,7 @@ header{position:relative;padding-right:118px}
       <div class="tapSlots" id="tapSlots" aria-live="polite"></div>
       <div class="actBar">
         <button type="button" class="bigbtn" id="cardDemo">👀 예시 보기</button>
+        <button type="button" class="bigbtn" id="cardUndo" hidden>↩ 한 번 되돌리기</button>
         <button type="button" class="bigbtn" id="cardGo">▶ 도전 시작</button>
       </div>
     </div>
@@ -2900,7 +2904,7 @@ header{position:relative;padding-right:118px}
   const CIRC="①②③④⑤⑥⑦⑧⑨";
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=3, cardKeys=[], cardBusy=false, cardLv=1;
+  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=3, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1;
   cardLv=2; try{ cardLv=+(localStorage.getItem("meterCard_lv2")||2)===1?1:2; }catch(e){}
 
   function stepShow(n){ document.querySelectorAll("#stepBar li").forEach(li=>{ const k=+li.dataset.st; li.className=k<n?"done":k===n?"now":""; }); }
@@ -2978,7 +2982,10 @@ header{position:relative;padding-right:118px}
         if(cardBusy) return;
         if(cardTaps && cardTaps.length>=TAPS_N) return;
         sound();
-        if(cardTaps){ cardTaps.push({f,nm:k.nm,lv:cardStr}); cardSlots(); drawCard(); if(cardTaps.length>=TAPS_N){ cardBusy=true; setTimeout(()=>{ cardBusy=false; cardFinish(); },700); } }
+        if(cardTaps){ cardTaps.push({f,nm:k.nm,lv:cardStr}); cardSlots(); drawCard(); $("cardUndo").disabled=false;
+          if(cardTaps.length>=TAPS_N){ cardBusy=true; $("cardTapInfo").textContent="다 쳤어요! 잘못 쳤으면 얼른 ‘↩ 한 번 되돌리기’!";
+            cardFinT=setTimeout(()=>{ cardFinT=null; cardBusy=false; cardFinish(); },1500); }
+          else $("cardTapInfo").textContent="🔥 "+cardTaps.length+"번 쳤어요. "+(TAPS_N-cardTaps.length)+"번 남았어요! 잘못 쳤으면 ‘↩ 한 번 되돌리기’"; }
       };
       b.addEventListener("pointerdown",e=>{ e.preventDefault(); hit(); });
       b.addEventListener("click",e=>{ if(e.detail===0) hit(); });
@@ -3026,6 +3033,7 @@ header{position:relative;padding-right:118px}
     $("cardHint").hidden=false; $("cardDraw").textContent="🔄 다른 카드";
     $("strRow").hidden=!S.d;
     $("cardGo").disabled=false; $("cardGo").classList.add("ready"); $("cardDemo").disabled=false;
+    $("cardDemo").hidden=false; $("cardUndo").hidden=true;
     $("cardTapInfo").textContent="🎵 먼저 마음껏 쳐 보며 연습해요. 준비되면 ‘▶ 도전 시작’!";
     drawCard();
   }
@@ -3108,11 +3116,19 @@ header{position:relative;padding-right:118px}
     if(!cardCur||cardBusy) return;
     cardTaps=[]; cardData=null; resShow(false); stepShow(3);
     $("cardGo").disabled=true; $("cardGo").classList.remove("ready"); $("cardDemo").disabled=true; $("cardDraw").disabled=true;
+    $("cardDemo").hidden=true; $("cardUndo").hidden=false; $("cardUndo").disabled=true;
     $("cardTapInfo").textContent="🔥 도전! 카드대로 5번 쳐요. 아래 칸 5개가 다 차면 결과가 나와요.";
     cardSlots(); drawCard();
     $("cardPlay").scrollIntoView({behavior:still()?"auto":"smooth",block:"start"});
   }
   $("cardGo").addEventListener("click",cardStart);
+  $("cardUndo").addEventListener("click",()=>{
+    if(!cardTaps||!cardTaps.length) return;
+    if(cardFinT){ clearTimeout(cardFinT); cardFinT=null; cardBusy=false; }
+    cardTaps.pop(); cardSlots(); drawCard();
+    $("cardUndo").disabled=!cardTaps.length;
+    $("cardTapInfo").textContent="↩ 하나 지웠어요. "+(cardTaps.length+1)+"번째부터 다시 쳐요!";
+  });
   $("cardAgain").addEventListener("click",cardStart);
 
   function judgeDim(vals,dir){
@@ -3124,6 +3140,7 @@ header{position:relative;padding-right:118px}
   function cardFinish(){
     const taps=cardTaps; cardTaps=null;
     $("cardGo").disabled=false; $("cardDemo").disabled=false; $("cardDraw").disabled=false;
+    $("cardDemo").hidden=false; $("cardUndo").hidden=true;
     const S=CARD_SND[cardCur.s], P=CARD_INST[cardCur.i].part;
     const parts=[], tips=[];
     let ok=true;
@@ -3158,9 +3175,10 @@ header{position:relative;padding-right:118px}
     $("cardTapInfo").textContent="";
     memShow();
     $("cardNext").textContent = "➡ "+((memTurn+1)%memN+1)+"번 친구 차례";
-    // 실패하면 다시 하기 없이 다음 친구에게 바로 넘김
-    $("cardAgain").hidden=!ok;
-    if(!ok){ $("cardFun").textContent="👉 다음 친구에게 차례가 넘어가요!"; $("turnNow").textContent="🙋 다음은 "+((memTurn+1)%memN+1)+"번 친구 차례예요!"; }
+    // 성공해도 실패해도 다음 친구에게 바로 넘김
+    $("cardAgain").hidden=true;
+    $("turnNow").textContent="🙋 다음은 "+((memTurn+1)%memN+1)+"번 친구 차례예요!";
+    if(!ok) $("cardFun").textContent="👉 다음 친구에게 차례가 넘어가요!";
     if(ok) cardConfetti();
     drawCard();
 
