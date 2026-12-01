@@ -1825,11 +1825,18 @@ header{position:relative;padding-right:118px}
     const g=ac.createGain(); g.connect(ac.destination);
     const o=ac.createOscillator(); o.type="sine"; o.frequency.value=f; o.connect(g);
     const o2=ac.createOscillator(); o2.type="sine"; o2.frequency.value=f*2;   // 약한 배음으로 악기 느낌
-    const g2=ac.createGain(); g2.gain.value= kind==="pluck"?0.15:0.08; o2.connect(g2).connect(g);
+    const g2=ac.createGain(); g2.gain.value= kind==="harp"?0.3:kind==="pluck"?0.15:0.08; o2.connect(g2).connect(g);
+    // 하프: 3배 배음을 조금 더하고, 처음에만 반짝 밝다가 금방 부드러워지게
+    let o3=null;
+    if(kind==="harp"){ o3=ac.createOscillator(); o3.type="sine"; o3.frequency.value=f*3; const g3=ac.createGain(); o3.connect(g3).connect(g);
+      g3.gain.setValueAtTime(0.12,t); g3.gain.exponentialRampToValueAtTime(0.01,t+0.4);
+      g2.gain.setValueAtTime(0.3,t); g2.gain.exponentialRampToValueAtTime(0.08,t+0.6); }
     g.gain.setValueAtTime(0.0001,t);
-    if(kind==="pluck"){ g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0005,t+dur); }
+    if(kind==="harp"){ g.gain.exponentialRampToValueAtTime(vol,t+0.006); g.gain.exponentialRampToValueAtTime(vol*0.45,t+0.25); g.gain.exponentialRampToValueAtTime(0.0005,t+dur); }
+    else if(kind==="pluck"){ g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0005,t+dur); }
     else { g.gain.exponentialRampToValueAtTime(vol,t+0.05); g.gain.setValueAtTime(vol,t+dur-0.12); g.gain.exponentialRampToValueAtTime(0.0005,t+dur); }
     o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+    if(o3){ o3.start(t); o3.stop(t+dur+0.05); }
     return new Promise(r=>setTimeout(r,dur*1000));
   }
   const hzOf = (name,oct) => { const pc={"도":0,"레":2,"미":4,"파":5,"솔":7,"라":9,"시":11}[name]; return 440*Math.pow(2,((oct+1)*12+pc-69)/12); };
@@ -2910,7 +2917,7 @@ header{position:relative;padding-right:118px}
       b.setAttribute("aria-label",k.nm+(kind==="glk"?" 음판 치기":kind==="harp"?" 줄 튕기기":" 건반 튕기기"));
       const f=hzSemi(k.s);
       const sound=()=>{
-        playNote(f,{vol:STR_VOL[cardStr],dur:kind==="harp"?1.8:1.1,kind:"pluck"});
+        playNote(f,{vol:STR_VOL[cardStr],dur:kind==="harp"?2:1.1,kind:kind==="harp"?"harp":"pluck"});
         b.style.setProperty("--amp",(0.6+cardStr*0.45)+"px");
         b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
         if(!still()){ const r=document.createElement("i"); r.className="ripple"; r.style.setProperty("--sz",(30+cardStr*22)+"px"); b.append(r); setTimeout(()=>r.remove(),700); }
