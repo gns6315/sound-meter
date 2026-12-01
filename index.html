@@ -714,6 +714,34 @@ header{position:relative;padding-right:118px}
 
 /* 되돌리기 버튼 */
 #cardUndo{background:var(--panel);border:3px solid var(--muted);color:var(--ink)}
+
+/* 쓸 악기 고르기 */
+.setBox .instPick button{display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:60px}
+.setBox .instPick .ipic svg{display:block;height:38px;width:auto}
+.setBox .instPick button[aria-pressed="false"]{opacity:.55;background:var(--bg);color:var(--muted);border-style:dashed}
+.setBox .instPick button[aria-pressed="false"] .ipic{filter:grayscale(1)}
+.setBox .instPick button[aria-pressed="true"]::before{content:"✔";font-weight:900}
+.setBox .setItem > b small{font-weight:600;color:var(--muted);font-size:.8em}
+.setBox p.instMsg{margin:0;min-height:1.3em;font-weight:700;color:var(--z2);font-size:1rem}
+
+.pcard.pSnd.lv3{border-color:#d81b60;background:color-mix(in srgb,#d81b60 10%,var(--panel))}
+.pcard.pSnd.lv3 .ctop{background:#d81b60} .pcard.pSnd.lv3 b{color:#c2185b}
+
+/* ✨ 황금 카드 */
+.pcard.gold{position:relative;border-color:#f5b301 !important;background:linear-gradient(135deg,#fff8d6,#ffe9a0 45%,#fff8d6) !important;box-shadow:0 0 0 4px #ffe082,0 0 26px #ffc107}
+.pcard.gold .ctop{background:#e0a100 !important}
+.pcard.gold b{color:#8a5a00 !important}
+.pcard.gold::after{content:"✨";position:absolute;top:4px;right:8px;font-size:1.7rem;animation:twinkle 1.1s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.6}50%{transform:scale(1.2) rotate(20deg);opacity:1}}
+#tool-card p.cardSentence{white-space:pre-line}
+/* 🔖 악기 도장판 */
+#tool-card .memStars .stampRow{display:flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg)}
+#tool-card .memStars .stampRow i{font-style:normal}
+#tool-card .memStars .stampRow em{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px dashed var(--line);background:var(--panel);filter:grayscale(1);opacity:.45}
+#tool-card .memStars .stampRow em.on{filter:none;opacity:1;border:2px solid var(--z3);background:color-mix(in srgb,var(--z3) 20%,var(--panel));animation:pop .4s ease}
+#tool-card .memStars .stampRow em svg{width:24px;height:24px}
+#tool-card .memStars .stampRow.full{background:var(--z1);color:#fff}
+@media (prefers-reduced-motion:reduce){.pcard.gold::after,#tool-card .memStars .stampRow em.on{animation:none}}
 </style>
 </head>
 <body>
@@ -933,7 +961,8 @@ header{position:relative;padding-right:118px}
   <div class="setBox">
     <h2>⚙️ 우리 모둠 설정</h2>
     <div class="setItem"><b>👥 우리 모둠은 몇 명인가요?</b><div class="turnN" id="turnN" role="group" aria-label="모둠 인원 고르기"><button type="button" data-n="2">2명</button><button type="button" data-n="3">3명</button><button type="button" data-n="4">4명</button><button type="button" data-n="5">5명</button><button type="button" data-n="6">6명</button></div></div>
-    <div class="setItem"><b>🃏 카드 종류</b><div class="turnN" id="lvBtns" role="group" aria-label="카드 종류 고르기"><button type="button" data-lv="2">⭐⭐ 모든 카드 8장 (기본)</button><button type="button" data-lv="1">⭐ 쉬운 카드 4장만</button></div></div>
+    <div class="setItem"><b>🎻 쓸 악기 <small>(누를 때마다 켜고 꺼요 · 1개 이상)</small></b><div class="turnN instPick" id="instBtns" role="group" aria-label="쓸 악기 고르기"></div><p class="instMsg" id="instMsg" aria-live="polite"></p></div>
+    <div class="setItem"><b>🃏 카드 종류</b><div class="turnN" id="lvBtns" role="group" aria-label="카드 종류 고르기"><button type="button" data-lv="3">⭐⭐⭐ 모든 카드 12장 (기본)</button><button type="button" data-lv="2">⭐⭐ 8장 (산·골짜기 빼고)</button><button type="button" data-lv="1">⭐ 쉬운 카드 4장만</button></div></div>
     <div class="setItem"><b>⭐ 점수</b><button type="button" id="scoreReset">🔄 별 모두 지우고 처음부터</button></div>
     <button type="button" class="bigbtn" id="setClose">✔ 다 했어요</button>
   </div>
@@ -2863,7 +2892,12 @@ header{position:relative;padding-right:118px}
     hu:  {name:"점점 높고 크게",     h:1, d:1,  icon:"📈🔊",   lv:2},
     hd:  {name:"점점 높고 작게",     h:1, d:-1, icon:"📈🔈",   lv:2},
     lu:  {name:"점점 낮고 크게",     h:-1,d:1,  icon:"📉🔊",   lv:2},
-    ld:  {name:"점점 낮고 작게",     h:-1,d:-1, icon:"📉🔈",   lv:2}
+    ld:  {name:"점점 낮고 작게",     h:-1,d:-1, icon:"📉🔈",   lv:2},
+    // ⭐⭐⭐ 산·골짜기: 가운데(3번째)에서 방향이 바뀌어요
+    hm:  {name:"높아졌다가 다시 낮게", h:1, d:0, turn:true, icon:"📈📉",   lv:3},
+    hv:  {name:"낮아졌다가 다시 높게", h:-1,d:0, turn:true, icon:"📉📈",   lv:3},
+    dm:  {name:"커졌다가 다시 작게",   h:0, d:1, turn:true, icon:"🔈🔊🔈", lv:3},
+    dv:  {name:"작아졌다가 다시 크게", h:0, d:-1,turn:true, icon:"🔊🔈🔊", lv:3}
   };
   // 진짜 악기로 할 때의 방법 (정리 표, 실험관찰 '정리해요'와 같은 말)
   const CARD_HINT={
@@ -2880,6 +2914,9 @@ header{position:relative;padding-right:118px}
   };
   function cardTip(i,S){
     const P=CARD_INST[i].part, out=[];
+    if(S.turn && S.h) return S.h>0 ? "낮은 소리에서 시작해 점점 높게 올라갔다가, 3번째부터 다시 낮게 내려와요. 산 ⛰️ 모양!"
+                                   : "높은 소리에서 시작해 점점 낮게 내려갔다가, 3번째부터 다시 높게 올라가요. 골짜기 모양!";
+    if(S.turn && S.d) return "같은 "+P+(P==="줄"||P==="컵"?"을":"을")+" 치면서 세기 버튼을 "+(S.d>0?"🔈1 → 3 → 🔊5 → 3 → 🔈1 처럼 커졌다가 다시 작게":"🔊5 → 3 → 🔈1 → 3 → 🔊5 처럼 작아졌다가 다시 크게")+" 바꿔요.";
     if(S.h && i==="uke") out.push(S.h>0?"줄을 누르는 자리를 왼쪽(머리 쪽)부터 오른쪽(몸통 쪽)으로 한 칸씩 옮기며 쳐요.":"줄을 누르는 자리를 오른쪽(몸통 쪽)부터 왼쪽(머리 쪽)으로 한 칸씩 옮기며 쳐요.");
     else if(S.h && i==="cup") out.push(S.h>0?"왼쪽 물이 많은 컵부터 오른쪽 물이 적은 컵으로 차례로 쳐요.":"오른쪽 물이 적은 컵부터 왼쪽 물이 많은 컵으로 차례로 쳐요.");
     else if(S.h && i==="harp") out.push(S.h>0?"왼쪽 긴 줄부터 오른쪽 짧은 줄로 차례로 튕겨요.":"오른쪽 짧은 줄부터 왼쪽 긴 줄로 차례로 튕겨요.");
@@ -2904,8 +2941,8 @@ header{position:relative;padding-right:118px}
   const CIRC="①②③④⑤⑥⑦⑧⑨";
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=3, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1;
-  cardLv=2; try{ cardLv=+(localStorage.getItem("meterCard_lv2")||2)===1?1:2; }catch(e){}
+  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=3, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1, instOn=null;
+  cardLv=3; try{ const v=+(localStorage.getItem("meterCard_lv3")||3); cardLv=[1,2,3].includes(v)?v:3; }catch(e){}
 
   function stepShow(n){ document.querySelectorAll("#stepBar li").forEach(li=>{ const k=+li.dataset.st; li.className=k<n?"done":k===n?"now":""; }); }
   function resShow(on){ $("cardResult").hidden=!on; $("resOv").hidden=!on; if(on) $("cardNext").focus({preventScroll:true}); }
@@ -2915,9 +2952,9 @@ header{position:relative;padding-right:118px}
   const PRAISE=["대단해요!","완벽해요!","소리 박사 같아요!","귀가 정말 좋네요!","최고예요!","멋져요!"];
   let streak=0;
   // 모둠 차례: 1번 친구부터 돌아가며
-  let memN=4, memTurn=0, memDone=false, memWin=[];
-  try{ const sv=JSON.parse(localStorage.getItem("meterCard_score")||"null"); if(sv){ memTurn=sv.t||0; memDone=!!sv.d; memWin=sv.w||[]; } }catch(e){}
-  const memSave=()=>{ try{ localStorage.setItem("meterCard_score",JSON.stringify({t:memTurn,d:memDone,w:memWin})); }catch(e){} };
+  let memN=4, memTurn=0, memDone=false, memWin=[], stamps=[];
+  try{ const sv=JSON.parse(localStorage.getItem("meterCard_score")||"null"); if(sv){ memTurn=sv.t||0; memDone=!!sv.d; memWin=sv.w||[]; stamps=Array.isArray(sv.s)?sv.s:[]; } }catch(e){}
+  const memSave=()=>{ try{ localStorage.setItem("meterCard_score",JSON.stringify({t:memTurn,d:memDone,w:memWin,s:stamps})); }catch(e){} };
   try{ memN=+(localStorage.getItem("memN")||4); }catch(e){}
   if(![2,3,4,5,6].includes(memN)) memN=4;
   if(memTurn>=memN) memTurn=0;
@@ -2934,13 +2971,35 @@ header{position:relative;padding-right:118px}
     t.textContent= tot>=goal ? "🏆 모둠 목표 달성! ⭐"+tot : all ? "🎉 모두 성공! 목표 ⭐"+tot+"/"+goal : "🎯 모둠 목표 ⭐"+tot+"/"+goal;
     if(tot>=goal) t.classList.add("all");
     box.append(t);
+    const pool=instOn||Object.keys(CARD_INST), st=document.createElement("span");
+    st.className="stampRow"+(pool.every(k=>stamps.includes(k))?" full":"");
+    st.innerHTML='<i>🔖</i>'+pool.map(k=>'<em class="'+(stamps.includes(k)?"on":"")+'" title="'+CARD_INST[k].name+'">'+CARD_INST[k].svg+'</em>').join("")+(pool.every(k=>stamps.includes(k))?'<b>완성!</b>':'');
+    st.setAttribute("aria-label","악기 도장판: "+pool.filter(k=>stamps.includes(k)).length+"/"+pool.length);
+    box.append(st);
   }
   document.querySelectorAll("#turnN button").forEach(b=>b.addEventListener("click",()=>{ memN=+b.dataset.n; if(memTurn>=memN) memTurn=0; try{ localStorage.setItem("memN",memN); }catch(e){} memShow(); }));
   memShow();
   // 카드 종류: 기본 4장 / 섞인 카드까지 8장
   function lvShow(){ document.querySelectorAll("#lvBtns button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.lv===cardLv))); }
-  document.querySelectorAll("#lvBtns button").forEach(b=>b.addEventListener("click",()=>{ cardLv=+b.dataset.lv; try{ localStorage.setItem("meterCard_lv2",cardLv); }catch(e){} lvShow(); }));
+  document.querySelectorAll("#lvBtns button").forEach(b=>b.addEventListener("click",()=>{ cardLv=+b.dataset.lv; try{ localStorage.setItem("meterCard_lv3",cardLv); }catch(e){} lvShow(); }));
   lvShow();
+  // 쓸 악기 고르기 (모둠 태블릿마다 기억)
+  instOn=Object.keys(CARD_INST);
+  try{ const v=JSON.parse(localStorage.getItem("meterCard_insts")||"null"); if(Array.isArray(v)){ const ok=v.filter(k=>CARD_INST[k]); if(ok.length) instOn=ok; } }catch(e){}
+  function instShow(){ document.querySelectorAll("#instBtns button").forEach(b=>b.setAttribute("aria-pressed",String(instOn.includes(b.dataset.i)))); }
+  Object.keys(CARD_INST).forEach(k=>{
+    const b=document.createElement("button"); b.type="button"; b.dataset.i=k;
+    b.innerHTML='<span class="ipic"></span><span class="inm"></span>'; b.querySelector(".ipic").innerHTML=CARD_INST[k].svg; b.querySelector(".inm").textContent=CARD_INST[k].name;
+    b.addEventListener("click",()=>{
+      if(instOn.includes(k)){ if(instOn.length===1){ $("instMsg").textContent="악기는 1개 이상 골라야 해요!"; return; } instOn=instOn.filter(x=>x!==k); }
+      else instOn=Object.keys(CARD_INST).filter(x=>x===k||instOn.includes(x));
+      $("instMsg").textContent="쓸 악기 "+instOn.length+"가지: "+instOn.map(x=>CARD_INST[x].name).join(", ");
+      try{ localStorage.setItem("meterCard_insts",JSON.stringify(instOn)); }catch(e){}
+      instShow(); memShow();
+    });
+    $("instBtns").append(b);
+  });
+  instShow();
 
   // 세기 버튼
   for(let k=1;k<=5;k++){
@@ -3003,7 +3062,8 @@ header{position:relative;padding-right:118px}
         const a=document.createElement("b"); a.className="arr";
         if(taps[i] && S){
           const dh=Math.sign(taps[i].f-taps[i-1].f), dd=Math.sign(taps[i].lv-taps[i-1].lv);
-          const okH=!S.h||dh===S.h, okD=!S.d||dd===S.d, badH=S.h&&dh===-S.h, badD=S.d&&dd===-S.d;
+          const eh=S.turn&&i>2?-S.h:S.h, ed=S.turn&&i>2?-S.d:S.d;
+          const okH=!eh||dh===eh, okD=!ed||dd===ed, badH=eh&&dh===-eh, badD=ed&&dd===-ed;
           const mv = S.h ? dh : dd;
           a.textContent = mv>0?"⬆":mv<0?"⬇":"➡";
           a.classList.add(okH&&okD?"good":(badH||badD)?"bad":"same");
@@ -3022,8 +3082,11 @@ header{position:relative;padding-right:118px}
     const I=CARD_INST[cardCur.i], S=CARD_SND[cardCur.s];
     $("cardInstPic").innerHTML=I.svg; $("cardInstName").textContent=I.name; if(cardCur.i==="glk"){ const sm=document.createElement("small"); sm.className="alias"; sm.textContent="(실로폰)"; $("cardInstName").append(sm); }
     $("cardSndPic").textContent=S.icon; $("cardSndName").textContent=S.name;
-    $("cardSnd").classList.toggle("lv2",S.lv===2);
+    $("cardSnd").classList.toggle("lv2",S.lv===2); $("cardSnd").classList.toggle("lv3",S.lv===3);
     $("cardSentence").textContent="👉 "+I.name+(I.ro||"로")+" "+S.name+"!";
+    ["cardInst","cardSnd"].forEach(id=>$(id).classList.toggle("gold",!!cardCur.gold));
+    if(cardCur.gold){ $("cardSentence").textContent="✨ 황금 카드! 성공하면 별 2개! ✨\n"+$("cardSentence").textContent;
+      [1318.5,1568,2093,2637].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.05,dur:0.45,kind:"pluck"}),250+i*90)); }
     $("cardHintTxt").hidden=true; $("cardHintTxt").textContent="💡 "+cardTip(cardCur.i,S);
     $("cardHint").disabled=false; $("cardHint").textContent="💡 힌트 보기";
     cardBuildInst(cardCur.i);
@@ -3040,17 +3103,18 @@ header{position:relative;padding-right:118px}
   $("cardDraw").addEventListener("click",()=>{
     if(cardTaps||cardBusy) return;
     if(memDone){ memTurn=(memTurn+1)%memN; memDone=false; memShow(); }
-    const deck=Object.keys(CARD_SND).filter(k=>CARD_SND[k].lv<=cardLv), insts=Object.keys(CARD_INST);
+    const deck=Object.keys(CARD_SND).filter(k=>CARD_SND[k].lv<=cardLv), insts=instOn.slice();
     let n, tries=0;
     do{ n={i:insts[Math.floor(Math.random()*insts.length)], s:deck[Math.floor(Math.random()*deck.length)]}; tries++; }
     while(cardLast && n.i===cardLast.i && n.s===cardLast.s && tries<20);
+    n.gold=Math.random()<0.16;
     cardCur=cardLast=n;
     $("tool-card").scrollIntoView({behavior:still()?"auto":"smooth",block:"start"});
     ["cardInst","cardSnd"].forEach(id=>{ const el=$(id); el.classList.remove("flip"); void el.offsetWidth; if(!still()) el.classList.add("flip"); });
     if(still()){ cardShow(); return; }
     cardBusy=true; $("cardDraw").disabled=true;
     $("cardSentence").textContent="🎲 두근두근… 카드를 섞고 있어요!";
-    const icons=Object.values(CARD_SND).map(x=>x.icon), insts2=Object.values(CARD_INST);
+    const icons=Object.values(CARD_SND).map(x=>x.icon), insts2=instOn.map(k=>CARD_INST[k]);
     let f=0; const spin=setInterval(()=>{ f++;
       $("cardSndPic").textContent=icons[f%icons.length]; $("cardSndName").textContent="?";
       const I=insts2[f%insts2.length]; $("cardInstPic").innerHTML=I.svg; $("cardInstName").textContent="?";
@@ -3068,14 +3132,14 @@ header{position:relative;padding-right:118px}
   // 설정 창 (처음 쓰는 태블릿이면 저절로 열기)
   const setShow=on=>{ $("setOv").hidden=!on; if(on) $("setClose").focus({preventScroll:true}); };
   $("setOpen").addEventListener("click",()=>setShow(true));
-  $("setClose").addEventListener("click",()=>setShow(false));
+  $("setClose").addEventListener("click",()=>{ setShow(false); try{ localStorage.setItem("meterCard_setSeen","1"); }catch(e){} });
   $("setOv").addEventListener("click",e=>{ if(e.target===$("setOv")) setShow(false); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("setOv").hidden) setShow(false); });
-  try{ if(!localStorage.getItem("memN")) setShow(true); }catch(e){}
+  try{ if(!localStorage.getItem("memN") && !localStorage.getItem("meterCard_setSeen")) setShow(true); }catch(e){}
   // 점수 처음부터
   $("scoreReset").addEventListener("click",()=>{
     if(!confirm("모든 친구의 별을 지우고 1번 친구부터 다시 할까요?")) return;
-    memWin=[]; memTurn=0; memDone=false; memShow();
+    memWin=[]; memTurn=0; memDone=false; stamps=[]; memShow();
   });
   // 화면 가득 (주소창 숨기기)
   $("fsBtn").addEventListener("click",async()=>{
@@ -3098,6 +3162,8 @@ header{position:relative;padding-right:118px}
     if(S.h<0) semis=semis.slice().reverse();
     let lvs = S.d ? [1,2,3,4,5] : [3,3,3,3,3];
     if(S.d<0) lvs=lvs.slice().reverse();
+    if(S.turn&&S.h) semis = S.h>0?[0,4,7,4,0]:[7,4,0,4,7];
+    if(S.turn&&S.d) lvs = S.d>0?[1,3,5,3,1]:[5,3,1,3,5];
     cardBusy=true; ["cardDemo","cardGo","cardDraw"].forEach(id=>$(id).disabled=true);
     $("cardTapInfo").textContent="👀 잘 보고 들어 보세요!";
     const keep=cardStr;
@@ -3131,6 +3197,18 @@ header{position:relative;padding-right:118px}
   });
   $("cardAgain").addEventListener("click",cardStart);
 
+  // 산(dir>0)·골짜기(dir<0): 가운데쯤(2~4번째)에서 꺾이면 돼요
+  function judgeTurn(vals,dir){
+    let best=null;
+    for(let p=1;p<=3;p++){
+      let good=0,bad=0;
+      for(let i=1;i<vals.length;i++){ const e=i<=p?dir:-dir, d=(vals[i]-vals[i-1])*e; if(d>0) good++; else if(d<0) bad++; }
+      const top=(vals[p]-vals[0])*dir>0 && (vals[p]-vals[vals.length-1])*dir>0;
+      const r={ok: top && good>=3 && bad<=1, good, bad, overall: top?1:0};
+      if(!best || (r.ok && !best.ok) || (r.ok===best.ok && r.good-r.bad>best.good-best.bad)) best=r;
+    }
+    return best;
+  }
   function judgeDim(vals,dir){
     let good=0,bad=0;
     for(let i=1;i<vals.length;i++){ const d=(vals[i]-vals[i-1])*dir; if(d>0) good++; else if(d<0) bad++; }
@@ -3145,27 +3223,37 @@ header{position:relative;padding-right:118px}
     const parts=[], tips=[];
     let ok=true;
     if(S.h){
-      const r=judgeDim(taps.map(t=>t.f),S.h); ok=ok&&r.ok;
-      if(!r.ok) tips.push(r.good===0&&r.bad===0 ? (cardCur.i==="uke"?"높이가 그대로예요. 줄을 누르는 자리를 옮겨 가며 쳐 봐요!":"높이가 그대로예요. 다른 "+P+(P==="줄"?"로":"으로")+" 옮겨 가며 쳐 봐요!")
+      const r=S.turn?judgeTurn(taps.map(t=>t.f),S.h):judgeDim(taps.map(t=>t.f),S.h); ok=ok&&r.ok;
+      if(!r.ok && S.turn) tips.push(S.h>0?"높아졌다가 다시 낮아지게, 산 ⛰️ 모양으로 쳐 봐요! 3번째가 가장 높게!":"낮아졌다가 다시 높아지게, 골짜기 모양으로 쳐 봐요! 3번째가 가장 낮게!");
+      else if(!r.ok) tips.push(r.good===0&&r.bad===0 ? (cardCur.i==="uke"?"높이가 그대로예요. 줄을 누르는 자리를 옮겨 가며 쳐 봐요!":"높이가 그대로예요. 다른 "+P+(P==="줄"?"로":"으로")+" 옮겨 가며 쳐 봐요!")
         : r.overall<0 ? "높낮이가 반대로 점점 "+(S.h>0?"낮아졌어요":"높아졌어요")+"! 순서를 거꾸로 해 봐요."
         : r.bad>1 ? "높낮이가 중간에 거꾸로 간 곳이 있어요. 한 방향으로만 옮겨요!" : "높낮이를 조금 더 꾸준히 바꿔 봐요!");
-      parts.push(S.h>0?"높아졌어요":"낮아졌어요");
+      parts.push(S.turn?(S.h>0?"높아졌다가 다시 낮아졌어요":"낮아졌다가 다시 높아졌어요"):(S.h>0?"높아졌어요":"낮아졌어요"));
     }
     if(S.d){
-      const r=judgeDim(taps.map(t=>t.lv),S.d); ok=ok&&r.ok;
-      if(!r.ok) tips.push(r.good===0&&r.bad===0 ? "세기가 그대로예요. 칠 때마다 세기 버튼을 바꿔 봐요!"
+      const r=S.turn?judgeTurn(taps.map(t=>t.lv),S.d):judgeDim(taps.map(t=>t.lv),S.d); ok=ok&&r.ok;
+      if(!r.ok && S.turn) tips.push(S.d>0?"세기를 커졌다가 다시 작아지게 바꿔 봐요! 3번째가 가장 세게!":"세기를 작아졌다가 다시 커지게 바꿔 봐요! 3번째가 가장 약하게!");
+      else if(!r.ok) tips.push(r.good===0&&r.bad===0 ? "세기가 그대로예요. 칠 때마다 세기 버튼을 바꿔 봐요!"
         : r.overall<0 ? "세기가 반대로 점점 "+(S.d>0?"작아졌어요":"커졌어요")+"! 거꾸로 해 봐요."
         : r.bad>1 ? "세기가 중간에 거꾸로 간 곳이 있어요. 한 방향으로만 바꿔요!" : "세기를 조금 더 꾸준히 바꿔 봐요!");
-      parts.push(S.d>0?"커졌어요":"작아졌어요");
+      parts.push(S.turn?(S.d>0?"커졌다가 다시 작아졌어요":"작아졌다가 다시 커졌어요"):(S.d>0?"커졌어요":"작아졌어요"));
     }
     const both = S.h&&S.d ? (S.h>0?"높아지고 ":"낮아지고 ")+(S.d>0?"커졌어요":"작아졌어요") : parts[0];
-    const msg = ok ? "소리가 점점 "+both+"!" : tips.join(" ");
+    const msg = ok ? (S.turn ? "소리가 "+parts[0]+"!" : "소리가 점점 "+both+"!") : tips.join(" ");
     const num = (S.h ? taps.map(t=>t.nm).join(" → ") : "") + (S.h&&S.d ? "  ·  " : "") + (S.d ? "세기 "+taps.map(t=>t.lv).join(" → ") : "");
     cardData={taps};
-    memDone=true; if(ok) memWin[memTurn]=(memWin[memTurn]||0)+1;
+    const goal=memN*2, totBefore=memWin.slice(0,memN).reduce((a,b)=>a+(b||0),0), plus=cardCur.gold?2:1;
+    memDone=true; if(ok) memWin[memTurn]=(memWin[memTurn]||0)+plus;
+    const totAfter=memWin.slice(0,memN).reduce((a,b)=>a+(b||0),0), goalHit=ok && totBefore<goal && totAfter>=goal;
+    const newStamp = ok && !stamps.includes(cardCur.i); if(newStamp) stamps.push(cardCur.i);
+    const pool2=instOn||Object.keys(CARD_INST), stampFull = newStamp && pool2.every(k=>stamps.includes(k));
     streak = ok ? streak+1 : 0;
-    const myW=memWin[memTurn]||0, newBadge = ok && badgeOf(myW)!==badgeOf(myW-1);
+    const myW=memWin[memTurn]||0, newBadge = ok && badgeOf(myW)!==badgeOf(myW-plus);
     const fun=[]; if(streak>=2) fun.push("🔥 우리 모둠 "+streak+"연속 성공!"); if(newBadge) fun.push("🏅 새 배지: "+badgeOf(myW));
+    if(ok && cardCur.gold) fun.unshift("✨ 황금 카드 보너스! 별 2개!");
+    if(newStamp) fun.push("🔖 새 악기 도장: "+CARD_INST[cardCur.i].name+"!");
+    if(stampFull) fun.push("🎖️ 악기 도장판 완성!");
+    if(goalHit) fun.unshift("🏆 모둠 목표 달성! 모두 박수 👏");
     $("cardFun").textContent=fun.join("  ");
     if(ok){ [523.25,659.25,783.99,1046.5].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.12,dur:i===3?0.8:0.25,kind:"pluck"}),i*130)); }
     $("cardResult").className="cardResult"+(ok?"":" no"); resShow(true); stepShow(4);
@@ -3179,14 +3267,15 @@ header{position:relative;padding-right:118px}
     $("cardAgain").hidden=true;
     $("turnNow").textContent="🙋 다음은 "+((memTurn+1)%memN+1)+"번 친구 차례예요!";
     if(!ok) $("cardFun").textContent="👉 다음 친구에게 차례가 넘어가요!";
-    if(ok) cardConfetti();
+    if(ok){ if(goalHit||stampFull) $("cardEm").textContent="🏆"; cardConfetti(goalHit||stampFull?70:cardCur.gold?45:22); }
+    if(goalHit||stampFull){ [523.25,659.25,783.99,1046.5,1318.5,1568].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.1,dur:i===5?1:0.22,kind:"pluck"}),700+i*110)); }
     drawCard();
 
   }
-  function cardConfetti(){
+  function cardConfetti(cnt){
     if(still()) return;
     const box=$("cardResult"), em=["🎉","⭐","🎵","✨","🎶","🌟"];
-    for(let i=0;i<22;i++){
+    for(let i=0;i<(cnt||22);i++){
       const p=document.createElement("i"); p.className="conf"; p.textContent=em[i%em.length];
       p.style.left=(Math.random()*100)+"%"; p.style.setProperty("--dx",(Math.random()*80-40)+"px"); p.style.animationDelay=(Math.random()*0.3)+"s";
       box.append(p); setTimeout(()=>p.remove(),1700);
@@ -3275,11 +3364,12 @@ header{position:relative;padding-right:118px}
 
   setTone(440); setVol();
   // 처음 모드: 주소 끝 #hz/#db/#both > 지난번에 쓴 모드 > 함께 측정
-  const hashMode=location.hash.slice(1);
+  const hashMode=location.hash.slice(1), wantCard=hashMode==="card";
   let startMode=hashMode;
   if(!MODES[startMode]){ try{ startMode=localStorage.getItem("meterMode"); }catch(e){} }
   modeReady=true;
-  setMode(MODES[startMode]?startMode:"both", !!MODES[hashMode]);
+  setMode(MODES[startMode]?startMode:"both", !!MODES[hashMode]||wantCard);
+  if(wantCard){ openToolPanel("card"); try{ history.replaceState(null,"","#card"); }catch(e){} }
 
   /* ---------- 휴대폰에 앱처럼 설치 ---------- */
   if("serviceWorker" in navigator && location.protocol==="https:"){
@@ -3309,7 +3399,7 @@ header{position:relative;padding-right:118px}
     <div class="qrRow"><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m4 0h2m1 0h1m1 0h4m2 0h7M2 3.5h1m5 0h1m3 0h4m1 0h3m4 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m2 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m4 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h5m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m2 0h5m2 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m5 0h3m3 0h1M2 10.5h1m1 0h5m2 0h2m2 0h1m1 0h3m2 0h1m1 0h5M5 11.5h2m3 0h1m1 0h1m5 0h5m1 0h1m1 0h1m3 0h1M2 12.5h4m2 0h1m1 0h2m1 0h1m1 0h1m1 0h3m3 0h1M2 13.5h3m4 0h1m2 0h2m2 0h3m5 0h4m1 0h1M2 14.5h1m3 0h1m1 0h1m3 0h1m2 0h3m1 0h3m1 0h1m1 0h1m1 0h2M3 15.5h3m1 0h1m1 0h1m3 0h3m2 0h5m1 0h1m1 0h1m3 0h1M4 16.5h3m1 0h1m3 0h3m2 0h3m3 0h1m1 0h1m1 0h2M2 17.5h4m4 0h2m1 0h1m3 0h2m3 0h1m3 0h1m2 0h1M4 18.5h2m2 0h2m1 0h2m1 0h3m2 0h1m2 0h2m1 0h1m1 0h2M2 19.5h2m7 0h3m1 0h2m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1M2 20.5h1m2 0h1m1 0h2m1 0h1m1 0h4m1 0h4m1 0h1m5 0h1M2 21.5h1m2 0h1m5 0h1m5 0h2m6 0h1m3 0h1M2 22.5h1m3 0h4m3 0h1m5 0h1m1 0h6m1 0h3M10 23.5h3m2 0h1m3 0h2m1 0h1m3 0h5M2 24.5h7m2 0h1m2 0h4m1 0h1m1 0h2m1 0h1m1 0h3M2 25.5h1m5 0h1m1 0h1m3 0h2m1 0h2m2 0h2m3 0h1M2 26.5h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m2 0h5m1 0h3M2 27.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m2 0h3m3 0h4M2 28.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m3 0h1m1 0h7M2 29.5h1m5 0h1m3 0h4m2 0h1m3 0h1m1 0h2m1 0h1m1 0h1M2 30.5h7m1 0h1m8 0h1m1 0h1m1 0h4m1 0h1"/></svg>
 </div><b>높낮이만 재기</b></div><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m4 0h1m3 0h1m1 0h4m1 0h7M2 3.5h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h2m2 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h3m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m2 0h4m2 0h1m2 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M11 9.5h1m1 0h10M2 10.5h1m1 0h1m1 0h1m1 0h1m6 0h2m2 0h1m6 0h1m2 0h1M3 11.5h1m1 0h1m3 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m2 0h1M3 12.5h2m1 0h7m2 0h2m2 0h1m2 0h1m1 0h1m3 0h3M4 13.5h1m1 0h2m2 0h4m1 0h7m2 0h1m4 0h1M2 14.5h2m3 0h4m4 0h1m2 0h5m1 0h2m1 0h1m1 0h2M2 15.5h1m2 0h1m7 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m2 0h1M4 16.5h1m2 0h2m1 0h1m8 0h1m2 0h1m1 0h2m1 0h1m1 0h2M3 17.5h1m1 0h3m1 0h2m4 0h1m1 0h6m2 0h1m1 0h1m1 0h1M2 18.5h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m4 0h2m1 0h1m1 0h2M3 19.5h2m1 0h1m2 0h3m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1M2 20.5h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m2 0h2m2 0h2m4 0h2M3 21.5h1m1 0h1m3 0h1m2 0h1m1 0h2m1 0h5m4 0h2m1 0h1M2 22.5h1m1 0h1m2 0h2m1 0h1m1 0h1m3 0h4m1 0h6M10 23.5h1m2 0h2m6 0h2m3 0h1m1 0h3M2 24.5h7m2 0h2m1 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h2M2 25.5h1m5 0h1m4 0h1m3 0h4m1 0h1m3 0h2M2 26.5h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h2m2 0h5M2 27.5h1m1 0h3m1 0h1m2 0h3m4 0h3m1 0h2m1 0h2m1 0h3M2 28.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h3m2 0h1M2 29.5h1m5 0h1m2 0h5m2 0h5m1 0h1m1 0h1m2 0h1M2 30.5h7m1 0h10m1 0h2m2 0h2m2 0h2"/></svg>
 </div><b>세기만 재기</b></div><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m3 0h3m2 0h2m2 0h1m2 0h1m1 0h7M2 3.5h1m5 0h1m1 0h7m1 0h1m1 0h2m6 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m2 0h5m3 0h3m1 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m3 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h3m3 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h2m1 0h5m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 9.5h1m1 0h4m1 0h1m3 0h2M2 10.5h1m2 0h6m2 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3M2 11.5h1m3 0h1m3 0h2m2 0h4m1 0h3m1 0h1m1 0h2m3 0h3M2 12.5h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m1 0h5M3 13.5h1m3 0h1m2 0h1m2 0h3m1 0h1m2 0h1m2 0h2m2 0h3m2 0h2M2 14.5h2m1 0h1m1 0h3m3 0h3m3 0h1m3 0h1m1 0h2m1 0h2M2 15.5h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h1m2 0h4m3 0h2m3 0h2M3 16.5h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2M2 17.5h1m2 0h1m4 0h3m5 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h2m1 0h1M3 18.5h2m1 0h4m3 0h3m1 0h1m4 0h1m4 0h4M3 19.5h1m2 0h2m1 0h3m2 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1M2 20.5h2m4 0h1m1 0h1m3 0h2m1 0h1m1 0h7m1 0h3m1 0h2m1 0h1M2 21.5h2m2 0h1m2 0h1m1 0h1m1 0h5m3 0h1m2 0h4m2 0h3m1 0h1M4 22.5h1m1 0h1m1 0h4m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1M2 23.5h1m1 0h1m4 0h1m3 0h2m1 0h1m2 0h1m3 0h1m1 0h1m4 0h3M2 24.5h1m2 0h2m1 0h2m2 0h3m4 0h4m1 0h11M2 25.5h1m1 0h1m2 0h1m2 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h3M2 26.5h2m2 0h1m1 0h1m1 0h1m3 0h1m1 0h1m8 0h7m1 0h1M10 27.5h4m1 0h1m1 0h4m2 0h1m1 0h2m3 0h1m1 0h2M2 28.5h7m1 0h3m2 0h3m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h2M2 29.5h1m5 0h1m1 0h1m6 0h1m1 0h2m1 0h5m3 0h3m1 0h1M2 30.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h8m2 0h2M2 31.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h1M2 32.5h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m3 0h1m5 0h1m1 0h2m1 0h3M2 33.5h1m5 0h1m2 0h4m1 0h1m4 0h2m1 0h2m3 0h6M2 34.5h7m1 0h2m3 0h7m3 0h2m1 0h4"/></svg>
-</div><b>둘 다 재기</b></div></div>
+</div><b>둘 다 재기</b></div><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m3 0h3m2 0h2m2 0h1m2 0h1m1 0h7M1 2.5h1m5 0h1m1 0h1m2 0h4m1 0h1m1 0h2m6 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h5m3 0h3m1 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h3m3 0h3m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h3m1 0h4m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M14 8.5h4m1 0h1m3 0h2M1 9.5h1m2 0h6m2 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3M5 10.5h1m3 0h1m3 0h4m1 0h3m1 0h1m1 0h2m3 0h3M2 11.5h3m1 0h2m1 0h1m1 0h2m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m1 0h5M2 12.5h1m2 0h2m2 0h1m1 0h4m1 0h1m2 0h1m2 0h2m2 0h3m2 0h2M7 13.5h4m1 0h3m3 0h1m3 0h1m1 0h2m1 0h2M1 14.5h3m5 0h1m1 0h1m1 0h1m1 0h1m2 0h4m3 0h2m3 0h2M2 15.5h2m1 0h1m1 0h4m1 0h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2M1 16.5h1m2 0h1m4 0h4m4 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1M2 17.5h1m2 0h3m4 0h3m1 0h1m4 0h1m2 0h1m1 0h4M1 18.5h2m3 0h1m1 0h3m2 0h1m2 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1M1 19.5h1m4 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h7m1 0h3m1 0h2m1 0h1M1 20.5h2m3 0h1m1 0h1m1 0h5m1 0h1m3 0h1m2 0h3m3 0h3m1 0h1M3 21.5h7m1 0h2m2 0h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1M1 22.5h1m1 0h1m2 0h1m4 0h3m4 0h1m3 0h1m1 0h1m4 0h3M1 23.5h1m1 0h3m1 0h3m1 0h1m6 0h4m1 0h11M1 24.5h1m1 0h1m2 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h3M1 25.5h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m8 0h7m1 0h1M9 26.5h4m1 0h1m1 0h4m2 0h1m1 0h2m3 0h1m1 0h2M1 27.5h7m1 0h1m1 0h1m3 0h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m1 0h3m4 0h1m1 0h2m1 0h5m3 0h3m1 0h1M1 29.5h1m1 0h3m1 0h1m1 0h6m2 0h2m1 0h1m1 0h8m2 0h2M1 30.5h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h1M1 31.5h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m3 0h1m5 0h1m1 0h2m1 0h3M1 32.5h1m5 0h1m2 0h2m3 0h1m4 0h2m1 0h2m1 0h8M1 33.5h7m1 0h2m1 0h1m1 0h7m3 0h2m2 0h3"/></svg></div><b>🃏 카드 뽑기 도전</b></div></div>
     <div class="qrBtns"><button type="button" id="qrPrint">🖨 인쇄하기</button><button type="button" class="primary" id="qrClose">닫기 ✕</button></div>
   </div>
 </div>
