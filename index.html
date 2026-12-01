@@ -707,6 +707,10 @@ header{position:relative;padding-right:118px}
 .cardInstBox.uke .ukeBody::after{content:"";position:absolute;left:70%;top:calc(50% - 18px);width:10px;height:36px;border-radius:3px;background:var(--woodD)}
 @keyframes ukeVib{0%,100%{transform:translateY(0)}25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.cardInstBox.uke button.vib::after,.cardInstBox.uke.vibOn .ukeBody::before{animation:none}}
+
+/* 결과 창 버튼: 하나만 있을 땐 한 줄 가득 */
+#cardResult .resBtns{display:flex}
+#cardResult .resBtns > button{flex:1 1 0}
 </style>
 </head>
 <body>
@@ -3125,7 +3129,7 @@ header{position:relative;padding-right:118px}
     let ok=true;
     if(S.h){
       const r=judgeDim(taps.map(t=>t.f),S.h); ok=ok&&r.ok;
-      if(!r.ok) tips.push(r.good===0&&r.bad===0 ? "높이가 그대로예요. 다른 "+P+"으로 옮겨 가며 쳐 봐요!"
+      if(!r.ok) tips.push(r.good===0&&r.bad===0 ? (cardCur.i==="uke"?"높이가 그대로예요. 줄을 누르는 자리를 옮겨 가며 쳐 봐요!":"높이가 그대로예요. 다른 "+P+(P==="줄"?"로":"으로")+" 옮겨 가며 쳐 봐요!")
         : r.overall<0 ? "높낮이가 반대로 점점 "+(S.h>0?"낮아졌어요":"높아졌어요")+"! 순서를 거꾸로 해 봐요."
         : r.bad>1 ? "높낮이가 중간에 거꾸로 간 곳이 있어요. 한 방향으로만 옮겨요!" : "높낮이를 조금 더 꾸준히 바꿔 봐요!");
       parts.push(S.h>0?"높아졌어요":"낮아졌어요");
@@ -3154,6 +3158,9 @@ header{position:relative;padding-right:118px}
     $("cardTapInfo").textContent="";
     memShow();
     $("cardNext").textContent = "➡ "+((memTurn+1)%memN+1)+"번 친구 차례";
+    // 실패하면 다시 하기 없이 다음 친구에게 바로 넘김
+    $("cardAgain").hidden=!ok;
+    if(!ok){ $("cardFun").textContent="👉 다음 친구에게 차례가 넘어가요!"; $("turnNow").textContent="🙋 다음은 "+((memTurn+1)%memN+1)+"번 친구 차례예요!"; }
     if(ok) cardConfetti();
     drawCard();
 
