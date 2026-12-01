@@ -798,6 +798,43 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 #tool-card .playRow .strBtns{gap:4px}
 #tool-card .playRow .strBtns button{min-height:36px;font-size:1.2rem}
 @media (max-width:700px){#tool-card .playRow .strBtns button{min-width:0;padding:2px 0;font-size:1.05rem}}
+
+/* 사용 방법 안내 */
+#howOv{z-index:60}
+.howBox{background:var(--panel);border-radius:26px;padding:22px 18px;display:grid;gap:14px;text-align:center;width:min(980px,100%) !important}
+.howBox h2{margin:0;font-size:clamp(1.4rem,4vw,2rem)}
+.howSteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.howSteps li{display:grid;justify-items:center;align-content:start;gap:6px;padding:14px 8px;border-radius:18px;background:color-mix(in srgb,var(--z2) 10%,var(--panel));border:2px solid color-mix(in srgb,var(--z2) 35%,var(--line));animation:howIn .5s ease both;animation-delay:var(--d)}
+.howSteps .hEm{font-size:clamp(2.4rem,6vw,3.4rem);line-height:1}
+.howSteps b{font-size:clamp(1.05rem,2.6vw,1.3rem)}
+.howSteps small{font-size:clamp(.9rem,2.1vw,1.02rem);color:var(--ink);line-height:1.45}
+.howSkip{font-size:1rem;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center}
+.howSkip input{width:22px;height:22px}
+#howGo{min-height:68px;font-size:1.35rem;font-weight:800;background:var(--z1);border-color:var(--z1);color:#fff;border-radius:18px}
+@keyframes howIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+@media (max-width:760px){.howSteps{grid-template-columns:1fr}.howSteps li{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px}.howSteps .hEm{grid-row:span 2}}
+/* 소리 요정 */
+#tool-card .guide{display:flex;align-items:center;gap:10px}
+#tool-card .guide:has(.cardTapInfo:empty){display:none}
+#tool-card .guide .cardTapInfo{flex:1}
+#tool-card .mascot{font-size:clamp(2.2rem,5vw,3rem);line-height:1;flex:none}
+#tool-card .mascot.bob{animation:bob .5s ease}
+@keyframes bob{0%{transform:scale(1)}30%{transform:scale(1.3) rotate(-10deg)}60%{transform:scale(.95) rotate(6deg)}100%{transform:none}}
+/* 시상식 */
+#tool-card .awardBtn{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #e0a100;background:color-mix(in srgb,#ffc107 22%,var(--panel));color:var(--ink);font-weight:800}
+.awBox{position:relative;overflow:hidden;background:var(--panel);border-radius:26px;padding:22px 18px;display:grid;gap:12px;text-align:center}
+.awBox h2{margin:0;font-size:clamp(1.5rem,4.4vw,2.2rem)}
+.awLead{margin:0;font-weight:800;font-size:1.1rem;color:var(--muted)}
+.awList{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.awList .aw{display:grid;justify-items:center;gap:4px;padding:12px 8px;border-radius:18px;background:linear-gradient(160deg,#fff8d6,#ffe9a0);border:3px solid #f5b301;color:#3a2a00;animation:awIn .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d)}
+.awList .aAn{font-size:2.6rem;line-height:1}
+.awList b{font-size:1.1rem}
+.awList .aBadge{font-weight:800}
+.awList .aStar{font-weight:800;font-size:1.1rem}
+#awClose{min-height:60px;font-size:1.2rem;font-weight:800;background:var(--z2);border-color:var(--z2);color:#fff;border-radius:18px}
+.awBox .conf{position:absolute;top:-10px;font-style:normal;font-size:1.6rem;pointer-events:none;animation:conf 1.8s ease-in forwards}
+@keyframes awIn{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.howSteps li,.awList .aw,#tool-card .mascot.bob{animation:none}}
 </style>
 </head>
 <body>
@@ -963,10 +1000,11 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 
   <!-- 카드 뽑기 도전 (5차시) -->
   <section class="panel tool" id="tool-card" hidden>
-    <div class="cardHead"><h2>🃏 카드 뽑기 도전</h2><div class="cardHeadBtns"><button type="button" id="cardHome" class="onlyCard">🏠 처음 화면</button><button type="button" id="setOpen" aria-haspopup="dialog">⚙️ 설정</button><button type="button" id="fsBtn">⛶ 크게 보기</button><button type="button" id="cardQr" class="onlyCard" aria-haspopup="dialog">📱 QR</button></div></div>
+    <div class="cardHead"><h2>🃏 카드 뽑기 도전</h2><div class="cardHeadBtns"><button type="button" id="cardHome" class="onlyCard">🏠 처음 화면</button><button type="button" id="howOpen" aria-haspopup="dialog">❓ 방법</button><button type="button" id="setOpen" aria-haspopup="dialog">⚙️ 설정</button><button type="button" id="fsBtn">⛶ 크게 보기</button><button type="button" id="cardQr" class="onlyCard" aria-haspopup="dialog">📱 QR</button></div></div>
     <div class="turnStrip">
       <p class="turnNow" id="turnNow" aria-live="polite"></p>
       <div id="cardScore"></div>
+      <button type="button" id="awardOpen" class="awardBtn" aria-haspopup="dialog">🏆 시상식</button>
     </div>
     <ol class="stepBar" id="stepBar" aria-label="순서">
       <li data-st="1"><b>1</b><span>카드 뽑기</span></li>
@@ -991,7 +1029,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     </div>
 
     <div class="cardPlay" id="cardPlay" hidden>
-      <p class="cardTapInfo" id="cardTapInfo" aria-live="polite"></p>
+      <div class="guide"><span class="mascot" id="mascot" aria-hidden="true">🧚</span><p class="cardTapInfo" id="cardTapInfo" aria-live="polite"></p></div>
       <div class="playRow">
         <div class="cardInstBox" id="cardInstBox"></div>
         <div class="strRow" id="strRow"><b>세기</b><span class="strEnd">🔈 약하게</span><div class="strBtns" id="strBtns" role="group" aria-label="세기 고르기"></div><span class="strEnd">🔊 세게</span></div>
@@ -1023,6 +1061,28 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   </div>
 </div>
 
+<div class="ov howOv" id="howOv" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="howBox">
+    <h2 id="howTitle">🧚 카드 뽑기 도전, 이렇게 해요!</h2>
+    <ol class="howSteps">
+      <li style="--d:0s"><span class="hEm">🃏</span><b>1. 카드 뽑기</b><small>악기 카드와 소리 카드가 나와요.<br>다른 카드는 <u>한 번만</u> 바꿀 수 있어요.</small></li>
+      <li style="--d:.25s"><span class="hEm">👀</span><b>2. 예시 보기</b><small>어떻게 치는지<br>먼저 보고 들어요.</small></li>
+      <li style="--d:.5s"><span class="hEm">🎵</span><b>3. 연습하기</b><small>악기를 마음껏 쳐 봐요.<br>세기는 옆 계단 🔈1 ~ 🔊7!</small></li>
+      <li style="--d:.75s"><span class="hEm">▶️</span><b>4. 5번 도전</b><small>카드대로 5번 쳐요.<br>잘못 치면 ↩ 되돌리기!</small></li>
+      <li style="--d:1s"><span class="hEm">⭐</span><b>5. 별 받기</b><small>성공하면 별! ✨황금 카드는 별 2개!<br>끝나면 다음 친구 차례예요.</small></li>
+    </ol>
+    <label class="howSkip"><input type="checkbox" id="howSkip"> 다음부터는 이 안내 없이 바로 시작</label>
+    <button type="button" class="bigbtn" id="howGo">🚀 알겠어요, 시작!</button>
+  </div>
+</div>
+<div class="ov awOv" id="awOv" hidden role="dialog" aria-modal="true" aria-labelledby="awTitle">
+  <div class="awBox" id="awBox">
+    <h2 id="awTitle">🏆 오늘의 소리 시상식</h2>
+    <p class="awLead" id="awLead"></p>
+    <div class="awList" id="awList"></div>
+    <button type="button" class="bigbtn" id="awClose">👏 다 함께 박수! 닫기</button>
+  </div>
+</div>
 <div class="ov" id="setOv" hidden role="dialog" aria-modal="true" aria-label="우리 모둠 설정">
   <div class="setBox">
     <h2>⚙️ 우리 모둠 설정</h2>
@@ -3031,6 +3091,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   stepShow(1);
   const BADGE=[[8,"👑 소리 왕"],[5,"🎓 소리 박사"],[3,"🔍 소리 탐험가"],[1,"🌱 소리 새싹"]];
   const badgeOf=n=>{ for(const [k,t] of BADGE) if(n>=k) return t; return ""; };
+  const ANIM=["🐶","🐱","🐰","🦊","🐼","🐸"];
   const PRAISE=["대단해요!","완벽해요!","소리 박사 같아요!","귀가 정말 좋네요!","최고예요!","멋져요!"];
   let streak=0;
   // 모둠 차례: 1번 친구부터 돌아가며
@@ -3043,9 +3104,9 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   function memShow(){
     memSave();
     document.querySelectorAll("#turnN button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===memN)));
-    $("turnNow").textContent="🙋 "+(memTurn+1)+"번 친구 차례예요!";
+    $("turnNow").textContent=ANIM[memTurn]+" "+(memTurn+1)+"번 친구 차례예요!";
     const box=$("cardScore"); box.className="memStars"; box.textContent="";
-    for(let k=0;k<memN;k++){ const sp=document.createElement("span"); const w=memWin[k]||0, bd=badgeOf(w); sp.textContent=(k+1)+"번 "+(bd?bd.split(" ")[0]+" ":"")+(w>3?"⭐×"+w:"⭐".repeat(w)||"·"); if(k===memTurn) sp.className="now"; box.append(sp); }
+    for(let k=0;k<memN;k++){ const sp=document.createElement("span"); const w=memWin[k]||0, bd=badgeOf(w); sp.textContent=ANIM[k]+(k+1)+"번 "+(bd?bd.split(" ")[0]+" ":"")+(w>3?"⭐×"+w:"⭐".repeat(w)||"·"); if(k===memTurn) sp.className="now"; box.append(sp); }
     const tot=memWin.slice(0,memN).reduce((a,b)=>a+(b||0),0);
     const all=memN>0 && [...Array(memN)].every((_,k)=>(memWin[k]||0)>0);
     const t=document.createElement("span"); t.className="tot"+(all?" all":"");
@@ -3219,6 +3280,35 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     el.addEventListener("click",()=>{ if(!cardCur) $("cardDraw").click(); });
     el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(!cardCur) $("cardDraw").click(); } }); });
   $("cardNext").addEventListener("click",()=>$("cardDraw").click());
+  // 사용 방법 안내
+  const howShow=on=>{ $("howOv").hidden=!on; if(on) $("howGo").focus({preventScroll:true}); };
+  try{ $("howSkip").checked=localStorage.getItem("meterCard_howSkip")==="1"; }catch(e){}
+  $("howOpen").addEventListener("click",()=>howShow(true));
+  $("howGo").addEventListener("click",()=>{ try{ localStorage.setItem("meterCard_howSkip",$("howSkip").checked?"1":""); }catch(e){} howShow(false); });
+  window.__cardHow=()=>{ let sk=false; try{ sk=localStorage.getItem("meterCard_howSkip")==="1"; }catch(e){} if(!sk) howShow(true); };
+  // 소리 요정: 안내 글이 바뀌면 표정이 바뀌고 콩 뛰어요
+  const MOOD=[[/황금|별 2개/,"🤩"],[/다 쳤어요/,"😲"],[/지웠어요/,"😅"],[/🔥|번 쳤어요|도전!/,"💪"],[/잘 보고 들어/,"👀"],[/1번만|🔒/,"🙅"],[/직접 해 봐요/,"😊"],[/세기 \d/,"🎚️"]];
+  new MutationObserver(()=>{ const t=$("cardTapInfo").textContent, m=$("mascot"); if(!t) return;
+    m.textContent=(MOOD.find(([r])=>r.test(t))||[0,"🧚"])[1]; m.classList.remove("bob"); void m.offsetWidth; if(!still()) m.classList.add("bob"); })
+    .observe($("cardTapInfo"),{childList:true,characterData:true,subtree:true});
+  // 🏆 시상식
+  $("awardOpen").addEventListener("click",()=>{
+    const list=$("awList"); list.textContent="";
+    const tot=memWin.slice(0,memN).reduce((a,b)=>a+(b||0),0), pool=instOn||Object.keys(CARD_INST);
+    $("awLead").textContent="우리 모둠 별 ⭐ "+tot+"개 · 악기 도장 🔖 "+pool.filter(k=>stamps.includes(k)).length+"/"+pool.length;
+    for(let k=0;k<memN;k++){ const w=memWin[k]||0, d=document.createElement("div"); d.className="aw"; d.style.setProperty("--d",(0.4+k*0.45)+"s");
+      d.innerHTML='<span class="aAn"></span><b></b><span class="aBadge"></span><span class="aStar"></span>';
+      d.querySelector(".aAn").textContent=ANIM[k]; d.querySelector("b").textContent=(k+1)+"번 친구";
+      d.querySelector(".aBadge").textContent=badgeOf(w)||"🌟 열심히 도전 상"; d.querySelector(".aStar").textContent="⭐ "+w;
+      list.append(d);
+      setTimeout(()=>playNote(523.25*Math.pow(2,(k*2)/12),{vol:0.08,dur:0.3,kind:"pluck"}),(400+k*450)); }
+    $("awOv").hidden=false; $("awClose").focus({preventScroll:true});
+    const end=400+memN*450;
+    setTimeout(()=>{ [523.25,659.25,783.99,1046.5,1318.5].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.1,dur:i===4?1:0.2,kind:"pluck"}),i*120));
+      if(still()) return; const box=$("awBox"), em=["🎉","⭐","🏆","✨","🎶","🌟"];
+      for(let i=0;i<60;i++){ const p=document.createElement("i"); p.className="conf"; p.textContent=em[i%em.length]; p.style.left=(Math.random()*100)+"%"; p.style.setProperty("--dx",(Math.random()*80-40)+"px"); p.style.animationDelay=(Math.random()*0.5)+"s"; box.append(p); setTimeout(()=>p.remove(),2400); } }, end);
+  });
+  $("awClose").addEventListener("click",()=>{ $("awOv").hidden=true; });
   // 설정 창 (처음 쓰는 태블릿이면 저절로 열기)
   const setShow=on=>{ $("setOv").hidden=!on; if(on) $("setClose").focus({preventScroll:true}); };
   $("setOpen").addEventListener("click",()=>setShow(true));
@@ -3352,10 +3442,10 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     if(!ok){ $("cardHintTxt").hidden=false; $("cardHint").textContent="💡 힌트 숨기기"; }
     $("cardTapInfo").textContent="";
     memShow();
-    $("cardNext").textContent = "➡ "+((memTurn+1)%memN+1)+"번 친구 차례";
+    $("cardNext").textContent = "➡ "+ANIM[(memTurn+1)%memN]+" "+((memTurn+1)%memN+1)+"번 친구 차례";
     // 성공해도 실패해도 다음 친구에게 바로 넘김
     $("cardAgain").hidden=true;
-    $("turnNow").textContent="🙋 다음은 "+((memTurn+1)%memN+1)+"번 친구 차례예요!";
+    $("turnNow").textContent="👉 다음은 "+ANIM[(memTurn+1)%memN]+" "+((memTurn+1)%memN+1)+"번 친구 차례예요!";
     if(!ok) $("cardFun").textContent="👉 다음 친구에게 차례가 넘어가요!";
     if(ok){ if(goalHit||stampFull) $("cardEm").textContent="🏆"; cardConfetti(goalHit||stampFull?70:cardCur.gold?45:22); }
     if(goalHit||stampFull){ [523.25,659.25,783.99,1046.5,1318.5,1568].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.1,dur:i===5?1:0.22,kind:"pluck"}),700+i*110)); }
@@ -3465,6 +3555,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     if(on && openTool!=="card") openToolPanel("card");
     if(!on && openTool==="card") openToolPanel("card");
     document.title = on ? "소리 카드 뽑기 도전" : MODES[mode].title;
+    if(on && window.__cardHow) window.__cardHow();
     window.scrollTo({top:0});
   }
   if(wantCard){ cardMode(true); setHash("card"); }
