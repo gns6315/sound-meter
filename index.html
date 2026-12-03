@@ -866,6 +866,12 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
 /* 악보 화면에서는 카드 뽑기 것(차례·순서·카드·정리)을 모두 숨김 */
 #tool-card.songOn .turnStrip,#tool-card.songOn .stepBar,#tool-card.songOn .mission,#tool-card.songOn details.more,#tool-card.songOn #howOpen{display:none}
 #tool-card.songOn .cardHead{background:#6a1b9a}
+
+/* 예시 보기는 없앰: 연습 때는 '도전 시작'만 한 줄 가득 */
+#tool-card #cardDemo{display:none !important}
+#tool-card .actBar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+#tool-card p.cardHintTxt{white-space:pre-line}
+#tool-card p.cardHintTxt .hShape{font-family:var(--mono);letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -1041,7 +1047,7 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
     </div>
     <ol class="stepBar" id="stepBar" aria-label="순서">
       <li data-st="1"><b>1</b><span>카드 뽑기</span></li>
-      <li data-st="2"><b>2</b><span>예시 보고 연습</span></li>
+      <li data-st="2"><b>2</b><span>생각하고 연습</span></li>
       <li data-st="3"><b>3</b><span>5번 쳐서 도전</span></li>
       <li data-st="4"><b>4</b><span>결과 보기</span></li>
     </ol>
@@ -1103,7 +1109,7 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
     <h2 id="howTitle">🧚 카드 뽑기 도전, 이렇게 해요!</h2>
     <ol class="howSteps">
       <li style="--d:0s"><span class="hEm">🃏</span><b>1. 카드 뽑기</b><small>악기 카드와 소리 카드가 나와요.<br>다른 카드는 <u>한 번만</u> 바꿀 수 있어요.</small></li>
-      <li style="--d:.25s"><span class="hEm">👀</span><b>2. 예시 보기</b><small>어떻게 치는지<br>먼저 보고 들어요.</small></li>
+      <li style="--d:.25s"><span class="hEm">💡</span><b>2. 힌트 보기</b><small>어려우면 힌트를<br>하나씩 열어 봐요 (3단계).</small></li>
       <li style="--d:.5s"><span class="hEm">🎵</span><b>3. 연습하기</b><small>악기를 마음껏 쳐 봐요.<br>세기는 옆 계단 🔈1 ~ 🔊7!</small></li>
       <li style="--d:.75s"><span class="hEm">▶️</span><b>4. 5번 도전</b><small>카드대로 5번 쳐요.<br>잘못 치면 ↩ 되돌리기!</small></li>
       <li style="--d:1s"><span class="hEm">⭐</span><b>5. 별 받기</b><small>성공하면 별! ✨황금 카드는 별 2개!<br>끝나면 다음 친구 차례예요.</small></li>
@@ -3297,8 +3303,8 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
     ["cardInst","cardSnd"].forEach(id=>$(id).classList.toggle("gold",!!cardCur.gold));
     if(cardCur.gold){ $("cardSentence").textContent="✨ 황금 카드! 성공하면 별 2개! ✨\n"+$("cardSentence").textContent;
       [1318.5,1568,2093,2637].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.05,dur:0.45,kind:"pluck"}),250+i*90)); }
-    $("cardHintTxt").hidden=true; $("cardHintTxt").textContent="💡 "+cardTip(cardCur.i,S);
-    $("cardHint").disabled=false; $("cardHint").textContent="💡 힌트 보기";
+    hintLv=0; hintShow();
+    $("cardHint").disabled=false;
     cardBuildInst(cardCur.i);
     cardTaps=null; cardData=null; cardStr=4; strShow(); cardSlots();
     $("cardPlay").hidden=false; resShow(false);
@@ -3396,7 +3402,28 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
   async function keepAwake(){ try{ if("wakeLock" in navigator && !wake && document.visibilityState==="visible"){ wake=await navigator.wakeLock.request("screen"); wake.addEventListener("release",()=>{ wake=null; }); } }catch(e){} }
   document.addEventListener("pointerdown",keepAwake,{once:false,passive:true});
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") keepAwake(); });
-  $("cardHint").addEventListener("click",()=>{ $("cardHintTxt").hidden=!$("cardHintTxt").hidden; $("cardHint").textContent=$("cardHintTxt").hidden?"💡 힌트 보기":"💡 힌트 숨기기"; });
+  // 💡 힌트 3단계: 누를 때마다 하나씩 더 (3단계 다음엔 접기)
+  let hintLv=0;
+  const SHAPE={up:"▁ ▃ ▅ ▆ █",down:"█ ▆ ▅ ▃ ▁",mount:"▁ ▄ █ ▄ ▁",valley:"█ ▄ ▁ ▄ █",alt:"▁ █ ▁ █ ▁",keep:"▄ ▄ ▄ ▄ ▄"};
+  const shapeOf=(dir,S)=>S.alt?SHAPE.alt:S.turn?(dir>0?SHAPE.mount:SHAPE.valley):dir>0?SHAPE.up:SHAPE.down;
+  function cardHints(i,S){
+    const q=[];
+    if(S.h) q.push(i==="cup"?"물이 많은 컵과 적은 컵, 어느 쪽이 높은 소리일까요?":i==="piano"?"왼쪽 건반과 오른쪽 건반, 어느 쪽이 높은 소리일까요?":i==="rec"?"구멍을 많이 막을 때와 적게 막을 때, 어느 쪽이 높은 소리일까요?":i==="uke"?"줄을 머리 쪽에서 누를 때와 몸통 쪽에서 누를 때, 어느 쪽이 높은 소리일까요?":"길이가 긴 것과 짧은 것, 어느 쪽이 높은 소리일까요?");
+    if(S.d) q.push("세기 버튼 숫자가 커지면 소리는 어떻게 될까요?");
+    if(S.keepD) q.push("이 카드는 세기를 바꾸면 안 돼요!");
+    if(S.keepH) q.push("이 카드는 높이를 바꾸면 안 돼요!");
+    const sh=[];
+    if(S.h) sh.push("높낮이  "+shapeOf(S.h,S)); else if(S.keepH) sh.push("높낮이  "+SHAPE.keep);
+    if(S.d) sh.push("세기     "+shapeOf(S.d,S)); else if(S.keepD) sh.push("세기     "+SHAPE.keep);
+    return ["🤔 힌트 1: "+q.join(" ")+" 직접 쳐서 비교해 봐요!", "📊 힌트 2: 5번 칠 소리의 모양이에요. (막대가 높을수록 높은 소리, 큰 소리)\n"+sh.join("\n"), "🎯 힌트 3: "+cardTip(i,S)];
+  }
+  function hintShow(){
+    const t=$("cardHintTxt");
+    if(!cardCur || !hintLv){ t.hidden=true; $("cardHint").textContent="💡 힌트 1 보기"; return; }
+    t.hidden=false; t.textContent=cardHints(cardCur.i,CARD_SND[cardCur.s]).slice(0,hintLv).join("\n\n");
+    $("cardHint").textContent= hintLv<3 ? "💡 힌트 "+(hintLv+1)+" 보기" : "💡 힌트 접기";
+  }
+  $("cardHint").addEventListener("click",()=>{ hintLv = hintLv>=3 ? 0 : hintLv+1; hintShow(); });
 
   // 🎼 악보 따라 치기: 반짝이는 건반을 차례로 누르기 (옛 동요 가락, 계이름만)
   const NOTE={"도":0,"레":2,"미":4,"파":5,"솔":7,"라":9,"시":11,"높은도":12};
@@ -3584,7 +3611,6 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
     $("cardResult").className="cardResult"+(ok?"":" no")+(ok&&streak>=3?" rainbow":""); resShow(true); stepShow(4);
     $("cardEm").textContent=ok?(newBadge?"🏅":"🎉"):"💪"; $("cardResTxt").textContent=ok?"성공! "+PRAISE[Math.floor(Math.random()*PRAISE.length)]+" "+msg:"아깝다! "+msg; $("cardResNum").textContent=num;
     $("cardLearn").textContent= ok ? cardLearn(cardCur.i,S) : "";
-    if(!ok){ $("cardHintTxt").hidden=false; $("cardHint").textContent="💡 힌트 숨기기"; }
     $("cardTapInfo").textContent="";
     memShow();
     $("cardNext").textContent = "➡ "+ANIM[(memTurn+1)%memN]+" "+((memTurn+1)%memN+1)+"번 친구 차례";
