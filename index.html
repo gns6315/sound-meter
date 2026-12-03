@@ -872,6 +872,26 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
 #tool-card .actBar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 #tool-card p.cardHintTxt{white-space:pre-line}
 #tool-card p.cardHintTxt .hShape{font-family:var(--mono);letter-spacing:2px}
+
+/* 무엇을 바꿀까 */
+#tool-card .goalChips{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#tool-card .goalChips .goal{display:grid;gap:2px;padding:8px 10px;border-radius:14px;border:3px solid;text-align:center}
+#tool-card .goalChips .goal small{font-weight:800;font-size:.95rem}
+#tool-card .goalChips .goal b{font-size:clamp(1.05rem,2.8vw,1.3rem)}
+#tool-card .goalChips .goal.on{border-color:var(--z2);background:color-mix(in srgb,var(--z2) 14%,var(--panel))}
+#tool-card .goalChips .goal.keep{border-color:var(--z3);background:color-mix(in srgb,var(--z3) 18%,var(--panel))}
+#tool-card .goalChips .goal.off{border-style:dashed;border-color:var(--line);color:var(--muted);opacity:.8}
+/* 힌트 2 막대 그림 */
+#tool-card p.cardHintTxt .hLine{display:block;margin-top:6px}
+#tool-card p.cardHintTxt .hBars{display:flex;align-items:flex-end;gap:8px;height:96px;margin:6px 0 2px;padding:6px 10px;border-radius:12px;background:var(--panel)}
+#tool-card p.cardHintTxt .hBars em{font-style:normal;font-weight:800;align-self:center;min-width:4em}
+#tool-card p.cardHintTxt .hBars i{flex:1;max-width:56px;height:calc(var(--v)*16px);border-radius:8px 8px 3px 3px;background:var(--trace);color:#fff;font-style:normal;font-size:.85rem;font-weight:800;display:grid;place-items:end center;padding-bottom:2px}
+#tool-card p.cardHintTxt .hBars.d i{background:var(--loud)}
+/* 친 칸 채우기 */
+#tool-card .tapSlots .slot.on{background:linear-gradient(to top,color-mix(in srgb,var(--trace) 30%,var(--panel)) var(--p),var(--panel) var(--p))}
+#tool-card .tapSlots .slot.on.sd{background:linear-gradient(to top,color-mix(in srgb,var(--loud) 30%,var(--panel)) var(--p),var(--panel) var(--p))}
+#tool-card .tapSlots .slot{min-height:72px}
+@media (max-width:700px){#tool-card .goalChips{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1059,6 +1079,7 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
       </div>
       <div class="missionSide">
         <p class="cardSentence" id="cardSentence" aria-live="polite">👇 카드를 뽑아 보세요!</p>
+        <div class="goalChips" id="goalChips" hidden></div>
         <div class="cardBtns">
           <button type="button" class="bigbtn" id="cardDraw">🃏 카드 뽑기</button>
           <button type="button" class="bigbtn" id="cardHint" hidden>💡 힌트 보기</button>
@@ -3287,12 +3308,27 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
       }
       const d=document.createElement("span"); d.className="slot";
       const t=taps[i];
-      if(t){ d.classList.add("on"); d.innerHTML="<b></b><small></small>"; d.querySelector("b").textContent= S&&!S.h ? "🔊"+t.lv : t.nm; d.querySelector("small").textContent= S&&S.h&&S.d ? "세기 "+t.lv : S&&!S.h ? "세기" : Math.round(t.f)+"Hz"; }
+      if(t){ d.classList.add("on"); if(S&&!S.h) d.classList.add("sd");
+        d.style.setProperty("--p", Math.round(S&&!S.h ? t.lv/STR_MAX*100 : Math.max(8,Math.min(100,Math.log2(t.f/523.25)/(14/12)*100)))+"%");
+        d.innerHTML="<b></b><small></small>"; d.querySelector("b").textContent= S&&!S.h ? "🔊"+t.lv : t.nm; d.querySelector("small").textContent= S&&S.h&&S.d ? "세기 "+t.lv : S&&!S.h ? "세기" : Math.round(t.f)+"Hz"; }
       else d.textContent=i+1;
       box.append(d);
     }
   }
 
+  // 이 카드에서 높낮이·세기를 어떻게 해야 하는지 두 칸으로
+  function goalText(dir,S,keep,kind){
+    if(keep) return ["그대로 🟰","keep"];
+    if(!dir) return ["상관없어요","off"];
+    if(S.alt) return [(kind==="h"?"낮게↔높게":"작게↔크게")+" 번갈아 〰️","on"];
+    if(S.turn) return [kind==="h"?(dir>0?"높아졌다 낮아져요 ⛰️":"낮아졌다 높아져요"):(dir>0?"커졌다 작아져요":"작아졌다 커져요"),"on"];
+    return [kind==="h"?(dir>0?"점점 높게 ⬆":"점점 낮게 ⬇"):(dir>0?"점점 크게 🔊":"점점 작게 🔈"),"on"];
+  }
+  function goalShow(S){
+    const g=$("goalChips"); g.hidden=false; g.textContent="";
+    [["🎵 높낮이",goalText(S.h,S,S.keepH,"h")],["🔊 세기",goalText(S.d,S,S.keepD,"d")]].forEach(([lab,[txt,cls]])=>{
+      const c=document.createElement("span"); c.className="goal "+cls; c.innerHTML="<small></small><b></b>"; c.querySelector("small").textContent=lab; c.querySelector("b").textContent=txt; g.append(c); });
+  }
   function cardShow(){
     if(songMode) songStop(true);
     const I=CARD_INST[cardCur.i], S=CARD_SND[cardCur.s];
@@ -3303,7 +3339,7 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
     ["cardInst","cardSnd"].forEach(id=>$(id).classList.toggle("gold",!!cardCur.gold));
     if(cardCur.gold){ $("cardSentence").textContent="✨ 황금 카드! 성공하면 별 2개! ✨\n"+$("cardSentence").textContent;
       [1318.5,1568,2093,2637].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.05,dur:0.45,kind:"pluck"}),250+i*90)); }
-    hintLv=0; hintShow();
+    hintLv=0; hintShow(); goalShow(S);
     $("cardHint").disabled=false;
     cardBuildInst(cardCur.i);
     cardTaps=null; cardData=null; cardStr=4; strShow(); cardSlots();
@@ -3404,7 +3440,7 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") keepAwake(); });
   // 💡 힌트 3단계: 누를 때마다 하나씩 더 (3단계 다음엔 접기)
   let hintLv=0;
-  const SHAPE={up:"▁ ▃ ▅ ▆ █",down:"█ ▆ ▅ ▃ ▁",mount:"▁ ▄ █ ▄ ▁",valley:"█ ▄ ▁ ▄ █",alt:"▁ █ ▁ █ ▁",keep:"▄ ▄ ▄ ▄ ▄"};
+  const SHAPE={up:[1,2,3,4,5],down:[5,4,3,2,1],mount:[1,3,5,3,1],valley:[5,3,1,3,5],alt:[1,5,1,5,1],keep:[3,3,3,3,3]};
   const shapeOf=(dir,S)=>S.alt?SHAPE.alt:S.turn?(dir>0?SHAPE.mount:SHAPE.valley):dir>0?SHAPE.up:SHAPE.down;
   function cardHints(i,S){
     const q=[];
@@ -3413,14 +3449,19 @@ body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
     if(S.keepD) q.push("이 카드는 세기를 바꾸면 안 돼요!");
     if(S.keepH) q.push("이 카드는 높이를 바꾸면 안 돼요!");
     const sh=[];
-    if(S.h) sh.push("높낮이  "+shapeOf(S.h,S)); else if(S.keepH) sh.push("높낮이  "+SHAPE.keep);
-    if(S.d) sh.push("세기     "+shapeOf(S.d,S)); else if(S.keepD) sh.push("세기     "+SHAPE.keep);
-    return ["🤔 힌트 1: "+q.join(" ")+" 직접 쳐서 비교해 봐요!", "📊 힌트 2: 5번 칠 소리의 모양이에요. (막대가 높을수록 높은 소리, 큰 소리)\n"+sh.join("\n"), "🎯 힌트 3: "+cardTip(i,S)];
+    if(S.h) sh.push(["h","높낮이",shapeOf(S.h,S)]); else if(S.keepH) sh.push(["h","높낮이",SHAPE.keep]);
+    if(S.d) sh.push(["d","세기",shapeOf(S.d,S)]); else if(S.keepD) sh.push(["d","세기",SHAPE.keep]);
+    return ["🤔 힌트 1: "+q.join(" ")+" 직접 쳐서 비교해 봐요!", {txt:"📊 힌트 2: 5번 칠 소리의 모양이에요. 막대가 높을수록 높은 소리, 큰 소리예요.", bars:sh}, "🎯 힌트 3: "+cardTip(i,S)];
   }
   function hintShow(){
     const t=$("cardHintTxt");
     if(!cardCur || !hintLv){ t.hidden=true; $("cardHint").textContent="💡 힌트 1 보기"; return; }
-    t.hidden=false; t.textContent=cardHints(cardCur.i,CARD_SND[cardCur.s]).slice(0,hintLv).join("\n\n");
+    t.hidden=false; t.textContent="";
+    cardHints(cardCur.i,CARD_SND[cardCur.s]).slice(0,hintLv).forEach(h=>{
+      const p=document.createElement("span"); p.className="hLine"; p.textContent=typeof h==="string"?h:h.txt; t.append(p);
+      if(typeof h!=="string") h.bars.forEach(([k,lab,vals])=>{ const row=document.createElement("span"); row.className="hBars "+k;
+        row.innerHTML="<em></em>"+vals.map((v,j)=>"<i style='--v:"+v+"'>"+(j+1)+"</i>").join(""); row.querySelector("em").textContent=lab; t.append(row); });
+    });
     $("cardHint").textContent= hintLv<3 ? "💡 힌트 "+(hintLv+1)+" 보기" : "💡 힌트 접기";
   }
   $("cardHint").addEventListener("click",()=>{ hintLv = hintLv>=3 ? 0 : hintLv+1; hintShow(); });
