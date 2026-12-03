@@ -835,6 +835,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 .awBox .conf{position:absolute;top:-10px;font-style:normal;font-size:1.6rem;pointer-events:none;animation:conf 1.8s ease-in forwards}
 @keyframes awIn{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.howSteps li,.awList .aw,#tool-card .mascot.bob{animation:none}}
+.startVer{margin:0;font-size:.85rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -842,6 +843,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   <div class="startBox">
     <h1 id="startTitle">🔊 소리의 성질</h1>
     <p class="startLead">무엇을 할까요? 하나를 눌러요!</p>
+    <p class="startVer">새로 고친 날: 2026-12-03</p>
     <div class="startPick">
       <button type="button" id="pickMeter" class="pickMeter"><span class="sEm" aria-hidden="true">🎤</span><b>소리 측정기</b><small>소리의 높낮이와 세기를 재요<br>(마이크를 써요)</small></button>
       <button type="button" id="pickCard" class="pickCard"><span class="sEm" aria-hidden="true">🃏</span><b>카드 뽑기 도전</b><small>화면 속 악기로 카드대로 소리 내기<br>(마이크 없이 해요)</small></button>
@@ -3570,7 +3572,10 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 
   /* ---------- 휴대폰에 앱처럼 설치 ---------- */
   if("serviceWorker" in navigator && location.protocol==="https:"){
-    navigator.serviceWorker.register("sw.js").catch(()=>{});
+    // 새 버전이 올라오면 바로 받아서 한 번 새로 고침 (태블릿에 옛 화면이 남지 않게)
+    const hadSW=!!navigator.serviceWorker.controller; let swReload=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadSW && !swReload){ swReload=true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
   }
   let installEvt=null;
   window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; $("installBtn").hidden=false; });
