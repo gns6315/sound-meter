@@ -749,7 +749,7 @@ header{position:relative;padding-right:118px}
 .startBox{width:min(980px,100%);display:grid;gap:14px;text-align:center}
 .startBox h1{margin:0;font-size:clamp(2rem,6vw,3.2rem);font-weight:800;color:var(--ink)}
 .startLead{margin:0;font-size:clamp(1.15rem,3.4vw,1.6rem);font-weight:700;color:var(--muted)}
-.startPick{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,26px);margin-top:8px}
+.startPick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,26px);margin-top:8px}
 .startPick button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:clamp(220px,46vh,380px);padding:20px 14px;border-radius:28px;border:4px solid;font:inherit;cursor:pointer;touch-action:manipulation;transition:transform .12s}
 .startPick button:active{transform:scale(.97)}
 .startPick .sEm{font-size:clamp(4rem,12vw,7rem);line-height:1}
@@ -857,9 +857,15 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 #tool-card .songNotes i{font-style:normal;min-width:2.4em;text-align:center;padding:6px 8px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:800;font-size:clamp(1rem,2.6vw,1.25rem);color:var(--ink)}
 #tool-card .songNotes i.done{background:var(--z1);border-color:var(--z1);color:#fff}
 #tool-card .songNotes i.cur{border-color:var(--z3);outline:4px solid color-mix(in srgb,var(--z3) 45%,transparent);transform:scale(1.12)}
-#tool-card .songNotes .brk{flex-basis:100%;height:0}
+#tool-card .songNotes .brk{width:3px;height:30px;border-radius:2px;background:color-mix(in srgb,#8e24aa 40%,var(--line));margin:0 6px}
+body.cardOnly #tool-card.songOn .cardHead{background:#6a1b9a}
 .cardInstBox button.songNext{outline:5px solid var(--z1);outline-offset:3px;animation:pulse 1s ease-in-out infinite;z-index:3}
 @media (prefers-reduced-motion:reduce){.cardInstBox button.songNext{animation:none}}
+
+.startPick .pickSong{border-color:#8e24aa;background:color-mix(in srgb,#8e24aa 14%,var(--panel));color:var(--ink);box-shadow:0 8px 0 color-mix(in srgb,#8e24aa 45%,transparent)}
+/* 악보 화면에서는 카드 뽑기 것(차례·순서·카드·정리)을 모두 숨김 */
+#tool-card.songOn .turnStrip,#tool-card.songOn .stepBar,#tool-card.songOn .mission,#tool-card.songOn details.more,#tool-card.songOn #howOpen{display:none}
+#tool-card.songOn .cardHead{background:#6a1b9a}
 </style>
 </head>
 <body>
@@ -871,6 +877,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     <div class="startPick">
       <button type="button" id="pickMeter" class="pickMeter"><span class="sEm" aria-hidden="true">🎤</span><b>소리 측정기</b><small>소리의 높낮이와 세기를 재요<br>(마이크를 써요)</small></button>
       <button type="button" id="pickCard" class="pickCard"><span class="sEm" aria-hidden="true">🃏</span><b>카드 뽑기 도전</b><small>화면 속 악기로 카드대로 소리 내기<br>(마이크 없이 해요)</small></button>
+      <button type="button" id="pickSong" class="pickSong"><span class="sEm" aria-hidden="true">🎼</span><b>악보 따라 치기</b><small>반짝이는 건반을 따라 노래 연주하기<br>(마이크 없이 해요)</small></button>
     </div>
   </div>
 </div>
@@ -1026,7 +1033,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 
   <!-- 카드 뽑기 도전 (5차시) -->
   <section class="panel tool" id="tool-card" hidden>
-    <div class="cardHead"><h2>🃏 카드 뽑기 도전</h2><div class="cardHeadBtns"><button type="button" id="cardHome" class="onlyCard">🏠 처음 화면</button><button type="button" id="howOpen" aria-haspopup="dialog">❓ 방법</button><button type="button" id="setOpen" aria-haspopup="dialog">⚙️ 설정</button><button type="button" id="fsBtn">⛶ 크게 보기</button><button type="button" id="cardQr" class="onlyCard" aria-haspopup="dialog">📱 QR</button></div></div>
+    <div class="cardHead"><h2 id="cardTitle">🃏 카드 뽑기 도전</h2><div class="cardHeadBtns"><button type="button" id="cardHome" class="onlyCard">🏠 처음 화면</button><button type="button" id="howOpen" aria-haspopup="dialog">❓ 방법</button><button type="button" id="setOpen" aria-haspopup="dialog">⚙️ 설정</button><button type="button" id="fsBtn">⛶ 크게 보기</button><button type="button" id="cardQr" class="onlyCard" aria-haspopup="dialog">📱 QR</button></div></div>
     <div class="turnStrip">
       <p class="turnNow" id="turnNow" aria-live="polite"></p>
       <div id="cardScore"></div>
@@ -1049,7 +1056,6 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
         <div class="cardBtns">
           <button type="button" class="bigbtn" id="cardDraw">🃏 카드 뽑기</button>
           <button type="button" class="bigbtn" id="cardHint" hidden>💡 힌트 보기</button>
-          <button type="button" class="bigbtn" id="songOpen" aria-haspopup="dialog">🎼 악보 따라 치기</button>
         </div>
         <p class="cardHintTxt" id="cardHintTxt" hidden></p>
       </div>
@@ -1057,7 +1063,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 
     <div class="cardPlay" id="cardPlay" hidden>
       <div class="songBar" id="songBar" hidden>
-        <div class="songHead"><b id="songName"></b><span id="songCount"></span><button type="button" id="songListen">👂 먼저 들어 보기</button><button type="button" id="songAgain">🔁 처음부터</button><button type="button" id="songStop">⏹ 그만하기</button></div>
+        <div class="songHead"><b id="songName"></b><span id="songCount"></span><button type="button" id="songListen">👂 먼저 들어 보기</button><button type="button" id="songAgain">🔁 처음부터</button><button type="button" id="songOther">🎵 다른 노래</button></div>
         <div class="songNotes" id="songNotes"></div>
       </div>
       <div class="guide"><span class="mascot" id="mascot" aria-hidden="true">🧚</span><p class="cardTapInfo" id="cardTapInfo" aria-live="polite"></p></div>
@@ -3398,7 +3404,11 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     {t:"🪜 도레미 계단", n:"도 레 미 파 솔 라 시 높은도 | 높은도 시 라 솔 파 미 레 도"},
     {t:"⭐ 작은 별", n:"도 도 솔 솔 라 라 솔 | 파 파 미 미 레 레 도"},
     {t:"🦋 나비야", n:"솔 미 미 | 파 레 레 | 도 레 미 파 | 솔 솔 솔"},
-    {t:"✈️ 비행기", n:"미 레 도 레 | 미 미 미 | 레 레 레 | 미 솔 솔"}
+    {t:"✈️ 비행기", n:"미 레 도 레 | 미 미 미 | 레 레 레 | 미 솔 솔"},
+    {t:"🌉 런던 다리", n:"솔 라 솔 파 미 파 솔 | 레 미 파 | 미 파 솔 | 솔 라 솔 파 미 파 솔 | 레 솔 미 도"},
+    {t:"🔔 징글벨", n:"미 미 미 | 미 미 미 | 미 솔 도 레 미 | 파 파 파 파 | 파 미 미 미 미 | 레 레 미 레 | 솔"},
+    {t:"🎉 환희의 송가", n:"미 미 파 솔 | 솔 파 미 레 | 도 도 레 미 | 미 레 레 | 미 미 파 솔 | 솔 파 미 레 | 도 도 레 미 | 레 도 도"},
+    {t:"🌟 작은 별 (끝까지)", n:"도 도 솔 솔 라 라 솔 | 파 파 미 미 레 레 도 | 솔 솔 파 파 미 미 레 | 솔 솔 파 파 미 미 레 | 도 도 솔 솔 라 라 솔 | 파 파 미 미 레 레 도"}
   ];
   let songSel=0, songInstSel=null;
   function songParse(str){ const seq=[], names=[], brk=new Set(); for(const w of str.split(" ")){ if(w==="|"){ brk.add(seq.length); continue; } seq.push(NOTE[w]); names.push(w==="높은도"?"높은 도":w); } return {seq,names,brk}; }
@@ -3421,7 +3431,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     } else { m.miss++; $("cardTapInfo").textContent="앗! 초록색으로 반짝이는 "+m.names[m.idx]+(m.names[m.idx]==="솔"?"을":"를")+" 눌러요."; }
   }
   function songStop(quiet){
-    songMode=null; $("tool-card").classList.remove("songOn"); $("songBar").hidden=true;
+    songMode=null; $("tool-card").classList.remove("songOn"); $("songBar").hidden=true; $("cardTitle").textContent="🃏 카드 뽑기 도전";
     cardKeys.forEach(k=>k.el.classList.remove("songNext"));
     if(quiet) return;
     if(cardCur){ cardBuildInst(cardCur.i); const S=CARD_SND[cardCur.s]; $("strRow").hidden=!S.d && !S.keepD; $("cardTapInfo").textContent="🃏 카드 도전으로 돌아왔어요!"; }
@@ -3432,8 +3442,11 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     const pool=instOn||Object.keys(CARD_INST); if(!pool.includes(songInstSel)) songInstSel=pool[0];
     $("songInst").textContent=""; pool.forEach(k=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML='<span class="ipic"></span><span class="inm"></span>'; b.querySelector(".ipic").innerHTML=CARD_INST[k].svg; b.querySelector(".inm").textContent=CARD_INST[k].name; b.setAttribute("aria-pressed",String(k===songInstSel)); b.addEventListener("click",()=>{ songInstSel=k; songPickShow(); }); $("songInst").append(b); });
   }
-  $("songOpen").addEventListener("click",()=>{ if(cardTaps||cardBusy) return; songPickShow(); $("songOv").hidden=false; $("songStart").focus({preventScroll:true}); });
-  $("songCancel").addEventListener("click",()=>{ $("songOv").hidden=true; });
+  window.__songOpen=()=>{ if(cardTaps||cardBusy) return; $("tool-card").classList.add("songOn"); $("cardTitle").textContent="🎼 악보 따라 치기"; if(!songMode) $("cardPlay").hidden=true; songPickShow(); $("songOv").hidden=false; $("songStart").focus({preventScroll:true}); };
+  window.__songStop=()=>{ if(songMode||$("tool-card").classList.contains("songOn")) songStop(false); };
+  $("songOther").addEventListener("click",()=>window.__songOpen());
+  // 노래를 안 고르고 닫으면 처음 화면으로
+  $("songCancel").addEventListener("click",()=>{ $("songOv").hidden=true; if(!songMode) $("cardHome").click(); });
   $("songStart").addEventListener("click",()=>{
     $("songOv").hidden=true; const g=SONGS[songSel];
     songMode=Object.assign(songParse(g.n),{idx:0,miss:0});
@@ -3442,7 +3455,6 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     $("cardTapInfo").textContent="🎼 초록색으로 반짝이는 건반을 차례로 눌러요! 잘 모르겠으면 👂 먼저 들어 보기";
     $("cardPlay").scrollIntoView({behavior:still()?"auto":"smooth",block:"start"});
   });
-  $("songStop").addEventListener("click",()=>songStop(false));
   $("songAgain").addEventListener("click",()=>{ if(!songMode||cardBusy) return; songMode.idx=0; songMode.miss=0; songDraw(); $("cardTapInfo").textContent="🔁 처음부터 다시 해요!"; });
   $("songListen").addEventListener("click",async()=>{
     if(!songMode||cardBusy) return; cardBusy=true; $("cardTapInfo").textContent="👂 잘 보고 들어 보세요!";
@@ -3677,29 +3689,31 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 
   setTone(440); setVol();
   // 처음 모드: 주소 끝 #hz/#db/#both > 지난번에 쓴 모드 > 함께 측정
-  const hashMode=location.hash.slice(1), wantCard=hashMode==="card";
+  const hashMode=location.hash.slice(1), wantCard=hashMode==="card", wantSong=hashMode==="song";
   let startMode=hashMode;
   if(!MODES[startMode]){ try{ startMode=localStorage.getItem("meterMode"); }catch(e){} }
   modeReady=true;
-  setMode(MODES[startMode]?startMode:"both", !!MODES[hashMode]||wantCard);
+  setMode(MODES[startMode]?startMode:"both", !!MODES[hashMode]||wantCard||wantSong);
   const setHash=h=>{ try{ history.replaceState(null,"","#"+h); }catch(e){} if(location.hash!=="#"+h){ try{ location.hash=h; }catch(e){} } };
-  function cardMode(on){
+  function cardMode(on,song){
     document.body.classList.toggle("cardOnly",on);
     if(on && openTool!=="card") openToolPanel("card");
     if(!on && openTool==="card") openToolPanel("card");
-    document.title = on ? "소리 카드 뽑기 도전" : MODES[mode].title;
-    if(on && window.__cardHow) window.__cardHow();
+    document.title = on ? (song?"악보 따라 치기":"소리 카드 뽑기 도전") : MODES[mode].title;
+    if(on && !song && window.__cardHow) window.__cardHow();
     window.scrollTo({top:0});
   }
   if(wantCard){ cardMode(true); setHash("card"); }
+  if(wantSong){ cardMode(true,true); setHash("song"); window.__songOpen(); }
   // 처음 고르는 화면 (#card, #hz, #db, #both 주소로 들어오면 바로 그 화면)
   function showStart(on){ $("startOv").hidden=!on; document.body.classList.toggle("noScroll",on); if(on) $("pickCard").focus({preventScroll:true}); }
-  $("pickMeter").addEventListener("click",()=>{ showStart(false); cardMode(false); setHash(mode); window.scrollTo({top:0}); });
-  $("pickCard").addEventListener("click",()=>{ showStart(false); cardMode(true); setHash("card"); });
+  $("pickMeter").addEventListener("click",()=>{ showStart(false); window.__songStop(); cardMode(false); setHash(mode); window.scrollTo({top:0}); });
+  $("pickCard").addEventListener("click",()=>{ showStart(false); window.__songStop(); cardMode(true); setHash("card"); });
+  $("pickSong").addEventListener("click",()=>{ showStart(false); cardMode(true,true); setHash("song"); window.__songOpen(); });
   $("cardHome").addEventListener("click",()=>showStart(true));
   $("cardQr").addEventListener("click",()=>$("qrOpen").click());
   $("homeBtn").addEventListener("click",()=>showStart(true));
-  if(!wantCard && !MODES[hashMode]) showStart(true);
+  if(!wantCard && !wantSong && !MODES[hashMode]) showStart(true);
 
   /* ---------- 휴대폰에 앱처럼 설치 ---------- */
   if("serviceWorker" in navigator && location.protocol==="https:"){
