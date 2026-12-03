@@ -844,6 +844,22 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
 #tool-card .memStars .pet i{font-style:normal;font-size:1.3em;display:inline-block}
 #tool-card .memStars .pet.grow i{animation:pop .6s ease}
 #tool-card .cardResult.rainbow{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa) border-box}
+
+/* 악보 따라 치기 */
+#tool-card #songOpen{min-height:56px;font-size:1.1rem;border:2px solid #8e24aa;background:color-mix(in srgb,#8e24aa 12%,var(--panel));color:var(--ink);border-radius:16px}
+#tool-card.songOn .actBar,#tool-card.songOn .tapSlots{display:none}
+#tool-card .songBar{display:grid;gap:8px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,#8e24aa 8%,var(--panel));border:2px solid color-mix(in srgb,#8e24aa 35%,var(--line))}
+#tool-card .songHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tool-card .songHead b{font-size:1.25rem;margin-right:auto}
+#tool-card .songHead span{font-weight:800;color:var(--muted)}
+#tool-card .songHead button{min-height:46px;font-size:1rem;border-radius:12px}
+#tool-card .songNotes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tool-card .songNotes i{font-style:normal;min-width:2.4em;text-align:center;padding:6px 8px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:800;font-size:clamp(1rem,2.6vw,1.25rem);color:var(--ink)}
+#tool-card .songNotes i.done{background:var(--z1);border-color:var(--z1);color:#fff}
+#tool-card .songNotes i.cur{border-color:var(--z3);outline:4px solid color-mix(in srgb,var(--z3) 45%,transparent);transform:scale(1.12)}
+#tool-card .songNotes .brk{flex-basis:100%;height:0}
+.cardInstBox button.songNext{outline:5px solid var(--z1);outline-offset:3px;animation:pulse 1s ease-in-out infinite;z-index:3}
+@media (prefers-reduced-motion:reduce){.cardInstBox button.songNext{animation:none}}
 </style>
 </head>
 <body>
@@ -1033,12 +1049,17 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
         <div class="cardBtns">
           <button type="button" class="bigbtn" id="cardDraw">🃏 카드 뽑기</button>
           <button type="button" class="bigbtn" id="cardHint" hidden>💡 힌트 보기</button>
+          <button type="button" class="bigbtn" id="songOpen" aria-haspopup="dialog">🎼 악보 따라 치기</button>
         </div>
         <p class="cardHintTxt" id="cardHintTxt" hidden></p>
       </div>
     </div>
 
     <div class="cardPlay" id="cardPlay" hidden>
+      <div class="songBar" id="songBar" hidden>
+        <div class="songHead"><b id="songName"></b><span id="songCount"></span><button type="button" id="songListen">👂 먼저 들어 보기</button><button type="button" id="songAgain">🔁 처음부터</button><button type="button" id="songStop">⏹ 그만하기</button></div>
+        <div class="songNotes" id="songNotes"></div>
+      </div>
       <div class="guide"><span class="mascot" id="mascot" aria-hidden="true">🧚</span><p class="cardTapInfo" id="cardTapInfo" aria-live="polite"></p></div>
       <div class="playRow">
         <div class="cardInstBox" id="cardInstBox"></div>
@@ -1091,6 +1112,15 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
     <p class="awLead" id="awLead"></p>
     <div class="awList" id="awList"></div>
     <button type="button" class="bigbtn" id="awClose">👏 다 함께 박수! 닫기</button>
+  </div>
+</div>
+<div class="ov" id="songOv" hidden role="dialog" aria-modal="true" aria-labelledby="songTitle">
+  <div class="setBox">
+    <h2 id="songTitle">🎼 악보 따라 치기</h2>
+    <div class="setItem"><b>🎵 노래 고르기</b><div class="turnN" id="songPick" role="group" aria-label="노래 고르기"></div></div>
+    <div class="setItem"><b>🎻 악기 고르기</b><div class="turnN instPick" id="songInst" role="group" aria-label="악기 고르기"></div></div>
+    <button type="button" class="bigbtn" id="songStart">▶ 연주하러 가기</button>
+    <button type="button" id="songCancel">닫기</button>
   </div>
 </div>
 <div class="ov" id="setOv" hidden role="dialog" aria-modal="true" aria-label="우리 모둠 설정">
@@ -3102,7 +3132,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   const CIRC="①②③④⑤⑥⑦⑧⑨";
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=4, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1, instOn=null, redrawUsed=false, turnCard=false;
+  let cardCur=null, cardLast=null, cardTaps=null, cardData=null, cardStr=4, cardKeys=[], cardBusy=false, cardFinT=null, cardLv=1, instOn=null, redrawUsed=false, turnCard=false, songMode=null;
   cardLv=4; try{ const v=+(localStorage.getItem("meterCard_lv4")||4); cardLv=[1,2,3,4].includes(v)?v:4; }catch(e){}
 
   function stepShow(n){ document.querySelectorAll("#stepBar li").forEach(li=>{ const k=+li.dataset.st; li.className=k<n?"done":k===n?"now":""; }); }
@@ -3213,6 +3243,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
         if(cardBusy) return;
         if(cardTaps && cardTaps.length>=TAPS_N) return;
         sound();
+        if(songMode) songHit(k.s);
         if(cardTaps){ cardTaps.push({f,nm:k.nm,lv:cardStr}); cardSlots(); drawCard(); $("cardUndo").disabled=false;
           if(cardTaps.length>=TAPS_N){ cardBusy=true; $("cardTapInfo").textContent="다 쳤어요! 잘못 쳤으면 얼른 ‘↩ 한 번 되돌리기’!";
             cardFinT=setTimeout(()=>{ cardFinT=null; cardBusy=false; cardFinish(); },1500); }
@@ -3251,6 +3282,7 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   }
 
   function cardShow(){
+    if(songMode) songStop(true);
     const I=CARD_INST[cardCur.i], S=CARD_SND[cardCur.s];
     $("cardInstPic").innerHTML=I.svg; $("cardInstName").textContent=I.name; if(cardCur.i==="glk"){ const sm=document.createElement("small"); sm.className="alias"; sm.textContent="(실로폰)"; $("cardInstName").append(sm); }
     $("cardSndPic").textContent=S.icon; $("cardSndName").textContent=S.name;
@@ -3359,6 +3391,66 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
   document.addEventListener("pointerdown",keepAwake,{once:false,passive:true});
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") keepAwake(); });
   $("cardHint").addEventListener("click",()=>{ $("cardHintTxt").hidden=!$("cardHintTxt").hidden; $("cardHint").textContent=$("cardHintTxt").hidden?"💡 힌트 보기":"💡 힌트 숨기기"; });
+
+  // 🎼 악보 따라 치기: 반짝이는 건반을 차례로 누르기 (옛 동요 가락, 계이름만)
+  const NOTE={"도":0,"레":2,"미":4,"파":5,"솔":7,"라":9,"시":11,"높은도":12};
+  const SONGS=[
+    {t:"🪜 도레미 계단", n:"도 레 미 파 솔 라 시 높은도 | 높은도 시 라 솔 파 미 레 도"},
+    {t:"⭐ 작은 별", n:"도 도 솔 솔 라 라 솔 | 파 파 미 미 레 레 도"},
+    {t:"🦋 나비야", n:"솔 미 미 | 파 레 레 | 도 레 미 파 | 솔 솔 솔"},
+    {t:"✈️ 비행기", n:"미 레 도 레 | 미 미 미 | 레 레 레 | 미 솔 솔"}
+  ];
+  let songSel=0, songInstSel=null;
+  function songParse(str){ const seq=[], names=[], brk=new Set(); for(const w of str.split(" ")){ if(w==="|"){ brk.add(seq.length); continue; } seq.push(NOTE[w]); names.push(w==="높은도"?"높은 도":w); } return {seq,names,brk}; }
+  const songKey=semi=>cardKeys.find(x=>x.s===semi);
+  function songDraw(){
+    const m=songMode, box=$("songNotes"); box.textContent="";
+    m.names.forEach((nm,i)=>{ if(m.brk.has(i)){ const b=document.createElement("span"); b.className="brk"; box.append(b); }
+      const c=document.createElement("i"); c.textContent=nm; c.className=i<m.idx?"done":i===m.idx?"cur":""; box.append(c); });
+    $("songCount").textContent=Math.min(m.idx,m.seq.length)+" / "+m.seq.length;
+    cardKeys.forEach(k=>k.el.classList.remove("songNext"));
+    if(m.idx<m.seq.length){ const k=songKey(m.seq[m.idx]); if(k) k.el.classList.add("songNext"); }
+  }
+  function songHit(semi){
+    const m=songMode; if(!m || m.idx>=m.seq.length) return;
+    if(semi===m.seq[m.idx]){ m.idx++; songDraw();
+      if(m.idx>=m.seq.length){
+        $("cardTapInfo").textContent="🎉 끝까지 연주했어요! "+(m.miss?"실수 "+m.miss+"번":"실수 0번, 완벽해요!");
+        [523.25,659.25,783.99,1046.5].forEach((fq,i)=>setTimeout(()=>playNote(fq,{vol:0.1,dur:i===3?0.8:0.22,kind:"pluck"}),400+i*130));
+      } else $("cardTapInfo").textContent="🎵 좋아요! 다음 반짝이는 것을 눌러요.";
+    } else { m.miss++; $("cardTapInfo").textContent="앗! 초록색으로 반짝이는 "+m.names[m.idx]+(m.names[m.idx]==="솔"?"을":"를")+" 눌러요."; }
+  }
+  function songStop(quiet){
+    songMode=null; $("tool-card").classList.remove("songOn"); $("songBar").hidden=true;
+    cardKeys.forEach(k=>k.el.classList.remove("songNext"));
+    if(quiet) return;
+    if(cardCur){ cardBuildInst(cardCur.i); const S=CARD_SND[cardCur.s]; $("strRow").hidden=!S.d && !S.keepD; $("cardTapInfo").textContent="🃏 카드 도전으로 돌아왔어요!"; }
+    else $("cardPlay").hidden=true;
+  }
+  function songPickShow(){
+    $("songPick").textContent=""; SONGS.forEach((g,i)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=g.t; b.setAttribute("aria-pressed",String(i===songSel)); b.addEventListener("click",()=>{ songSel=i; songPickShow(); }); $("songPick").append(b); });
+    const pool=instOn||Object.keys(CARD_INST); if(!pool.includes(songInstSel)) songInstSel=pool[0];
+    $("songInst").textContent=""; pool.forEach(k=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML='<span class="ipic"></span><span class="inm"></span>'; b.querySelector(".ipic").innerHTML=CARD_INST[k].svg; b.querySelector(".inm").textContent=CARD_INST[k].name; b.setAttribute("aria-pressed",String(k===songInstSel)); b.addEventListener("click",()=>{ songInstSel=k; songPickShow(); }); $("songInst").append(b); });
+  }
+  $("songOpen").addEventListener("click",()=>{ if(cardTaps||cardBusy) return; songPickShow(); $("songOv").hidden=false; $("songStart").focus({preventScroll:true}); });
+  $("songCancel").addEventListener("click",()=>{ $("songOv").hidden=true; });
+  $("songStart").addEventListener("click",()=>{
+    $("songOv").hidden=true; const g=SONGS[songSel];
+    songMode=Object.assign(songParse(g.n),{idx:0,miss:0});
+    $("tool-card").classList.add("songOn"); $("songName").textContent=g.t; $("songBar").hidden=false;
+    cardBuildInst(songInstSel); $("strRow").hidden=false; $("cardPlay").hidden=false; songDraw();
+    $("cardTapInfo").textContent="🎼 초록색으로 반짝이는 건반을 차례로 눌러요! 잘 모르겠으면 👂 먼저 들어 보기";
+    $("cardPlay").scrollIntoView({behavior:still()?"auto":"smooth",block:"start"});
+  });
+  $("songStop").addEventListener("click",()=>songStop(false));
+  $("songAgain").addEventListener("click",()=>{ if(!songMode||cardBusy) return; songMode.idx=0; songMode.miss=0; songDraw(); $("cardTapInfo").textContent="🔁 처음부터 다시 해요!"; });
+  $("songListen").addEventListener("click",async()=>{
+    if(!songMode||cardBusy) return; cardBusy=true; $("cardTapInfo").textContent="👂 잘 보고 들어 보세요!";
+    const m=songMode;
+    for(let i=0;i<m.seq.length;i++){ if(songMode!==m) break; m.idx=i; songDraw(); const k=songKey(m.seq[i]); if(k){ k.el.classList.add("demo"); k.sound(); }
+      await wait(520); if(k) k.el.classList.remove("demo"); if(m.brk.has(i+1)) await wait(260); }
+    cardBusy=false; if(songMode===m){ m.idx=0; m.miss=0; songDraw(); $("cardTapInfo").textContent="👍 이제 직접 따라 눌러요!"; }
+  });
 
   // 👀 예시 보기: 카드대로 5번 쳐서 보여 줌 (기록하지 않음)
   $("cardDemo").addEventListener("click",async()=>{
@@ -3637,10 +3729,6 @@ body.cardOnly #tool-card .cardHeadBtns button{border:2px solid color-mix(in srgb
       <li>태블릿의 <b>카메라</b> 앱을 켜요.</li>
       <li>QR 코드를 비추면 나오는 <b>주소</b>를 눌러요.</li>
     </ol>
-    <div class="qrRow"><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m4 0h2m1 0h1m1 0h4m2 0h7M2 3.5h1m5 0h1m3 0h4m1 0h3m4 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h2m1 0h2m2 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m4 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h5m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m2 0h5m2 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m5 0h3m3 0h1M2 10.5h1m1 0h5m2 0h2m2 0h1m1 0h3m2 0h1m1 0h5M5 11.5h2m3 0h1m1 0h1m5 0h5m1 0h1m1 0h1m3 0h1M2 12.5h4m2 0h1m1 0h2m1 0h1m1 0h1m1 0h3m3 0h1M2 13.5h3m4 0h1m2 0h2m2 0h3m5 0h4m1 0h1M2 14.5h1m3 0h1m1 0h1m3 0h1m2 0h3m1 0h3m1 0h1m1 0h1m1 0h2M3 15.5h3m1 0h1m1 0h1m3 0h3m2 0h5m1 0h1m1 0h1m3 0h1M4 16.5h3m1 0h1m3 0h3m2 0h3m3 0h1m1 0h1m1 0h2M2 17.5h4m4 0h2m1 0h1m3 0h2m3 0h1m3 0h1m2 0h1M4 18.5h2m2 0h2m1 0h2m1 0h3m2 0h1m2 0h2m1 0h1m1 0h2M2 19.5h2m7 0h3m1 0h2m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1M2 20.5h1m2 0h1m1 0h2m1 0h1m1 0h4m1 0h4m1 0h1m5 0h1M2 21.5h1m2 0h1m5 0h1m5 0h2m6 0h1m3 0h1M2 22.5h1m3 0h4m3 0h1m5 0h1m1 0h6m1 0h3M10 23.5h3m2 0h1m3 0h2m1 0h1m3 0h5M2 24.5h7m2 0h1m2 0h4m1 0h1m1 0h2m1 0h1m1 0h3M2 25.5h1m5 0h1m1 0h1m3 0h2m1 0h2m2 0h2m3 0h1M2 26.5h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m2 0h5m1 0h3M2 27.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m2 0h3m3 0h4M2 28.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m3 0h1m1 0h7M2 29.5h1m5 0h1m3 0h4m2 0h1m3 0h1m1 0h2m1 0h1m1 0h1M2 30.5h7m1 0h1m8 0h1m1 0h1m1 0h4m1 0h1"/></svg>
-</div><b>높낮이만 재기</b></div><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m4 0h1m3 0h1m1 0h4m1 0h7M2 3.5h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h2m2 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h3m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m2 0h4m2 0h1m2 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M11 9.5h1m1 0h10M2 10.5h1m1 0h1m1 0h1m1 0h1m6 0h2m2 0h1m6 0h1m2 0h1M3 11.5h1m1 0h1m3 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m2 0h1M3 12.5h2m1 0h7m2 0h2m2 0h1m2 0h1m1 0h1m3 0h3M4 13.5h1m1 0h2m2 0h4m1 0h7m2 0h1m4 0h1M2 14.5h2m3 0h4m4 0h1m2 0h5m1 0h2m1 0h1m1 0h2M2 15.5h1m2 0h1m7 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h1m2 0h1M4 16.5h1m2 0h2m1 0h1m8 0h1m2 0h1m1 0h2m1 0h1m1 0h2M3 17.5h1m1 0h3m1 0h2m4 0h1m1 0h6m2 0h1m1 0h1m1 0h1M2 18.5h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m4 0h2m1 0h1m1 0h2M3 19.5h2m1 0h1m2 0h3m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1M2 20.5h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m2 0h2m2 0h2m4 0h2M3 21.5h1m1 0h1m3 0h1m2 0h1m1 0h2m1 0h5m4 0h2m1 0h1M2 22.5h1m1 0h1m2 0h2m1 0h1m1 0h1m3 0h4m1 0h6M10 23.5h1m2 0h2m6 0h2m3 0h1m1 0h3M2 24.5h7m2 0h2m1 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h2M2 25.5h1m5 0h1m4 0h1m3 0h4m1 0h1m3 0h2M2 26.5h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h2m2 0h5M2 27.5h1m1 0h3m1 0h1m2 0h3m4 0h3m1 0h2m1 0h2m1 0h3M2 28.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h3m2 0h1M2 29.5h1m5 0h1m2 0h5m2 0h5m1 0h1m1 0h1m2 0h1M2 30.5h7m1 0h10m1 0h2m2 0h2m2 0h2"/></svg>
-</div><b>세기만 재기</b></div><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m3 0h3m2 0h2m2 0h1m2 0h1m1 0h7M2 3.5h1m5 0h1m1 0h7m1 0h1m1 0h2m6 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m2 0h5m3 0h3m1 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m3 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h3m3 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h2m1 0h5m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 9.5h1m1 0h4m1 0h1m3 0h2M2 10.5h1m2 0h6m2 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3M2 11.5h1m3 0h1m3 0h2m2 0h4m1 0h3m1 0h1m1 0h2m3 0h3M2 12.5h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m1 0h5M3 13.5h1m3 0h1m2 0h1m2 0h3m1 0h1m2 0h1m2 0h2m2 0h3m2 0h2M2 14.5h2m1 0h1m1 0h3m3 0h3m3 0h1m3 0h1m1 0h2m1 0h2M2 15.5h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h1m2 0h4m3 0h2m3 0h2M3 16.5h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2M2 17.5h1m2 0h1m4 0h3m5 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h2m1 0h1M3 18.5h2m1 0h4m3 0h3m1 0h1m4 0h1m4 0h4M3 19.5h1m2 0h2m1 0h3m2 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1M2 20.5h2m4 0h1m1 0h1m3 0h2m1 0h1m1 0h7m1 0h3m1 0h2m1 0h1M2 21.5h2m2 0h1m2 0h1m1 0h1m1 0h5m3 0h1m2 0h4m2 0h3m1 0h1M4 22.5h1m1 0h1m1 0h4m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1M2 23.5h1m1 0h1m4 0h1m3 0h2m1 0h1m2 0h1m3 0h1m1 0h1m4 0h3M2 24.5h1m2 0h2m1 0h2m2 0h3m4 0h4m1 0h11M2 25.5h1m1 0h1m2 0h1m2 0h2m1 0h1m3 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h3M2 26.5h2m2 0h1m1 0h1m1 0h1m3 0h1m1 0h1m8 0h7m1 0h1M10 27.5h4m1 0h1m1 0h4m2 0h1m1 0h2m3 0h1m1 0h2M2 28.5h7m1 0h3m2 0h3m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h2M2 29.5h1m5 0h1m1 0h1m6 0h1m1 0h2m1 0h5m3 0h3m1 0h1M2 30.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h8m2 0h2M2 31.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h1M2 32.5h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m3 0h1m5 0h1m1 0h2m1 0h3M2 33.5h1m5 0h1m2 0h4m1 0h1m4 0h2m1 0h2m3 0h6M2 34.5h7m1 0h2m3 0h7m3 0h2m1 0h4"/></svg>
-</div><b>둘 다 재기</b></div><div class="qrSm"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m3 0h3m2 0h2m2 0h1m2 0h1m1 0h7M1 2.5h1m5 0h1m1 0h1m2 0h4m1 0h1m1 0h2m6 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h5m3 0h3m1 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h3m3 0h3m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h3m1 0h4m1 0h2m2 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M14 8.5h4m1 0h1m3 0h2M1 9.5h1m2 0h6m2 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h3M5 10.5h1m3 0h1m3 0h4m1 0h3m1 0h1m1 0h2m3 0h3M2 11.5h3m1 0h2m1 0h1m1 0h2m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m1 0h5M2 12.5h1m2 0h2m2 0h1m1 0h4m1 0h1m2 0h1m2 0h2m2 0h3m2 0h2M7 13.5h4m1 0h3m3 0h1m3 0h1m1 0h2m1 0h2M1 14.5h3m5 0h1m1 0h1m1 0h1m1 0h1m2 0h4m3 0h2m3 0h2M2 15.5h2m1 0h1m1 0h4m1 0h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2M1 16.5h1m2 0h1m4 0h4m4 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1M2 17.5h1m2 0h3m4 0h3m1 0h1m4 0h1m2 0h1m1 0h4M1 18.5h2m3 0h1m1 0h3m2 0h1m2 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1M1 19.5h1m4 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h7m1 0h3m1 0h2m1 0h1M1 20.5h2m3 0h1m1 0h1m1 0h5m1 0h1m3 0h1m2 0h3m3 0h3m1 0h1M3 21.5h7m1 0h2m2 0h3m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1M1 22.5h1m1 0h1m2 0h1m4 0h3m4 0h1m3 0h1m1 0h1m4 0h3M1 23.5h1m1 0h3m1 0h3m1 0h1m6 0h4m1 0h11M1 24.5h1m1 0h1m2 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h3M1 25.5h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m8 0h7m1 0h1M9 26.5h4m1 0h1m1 0h4m2 0h1m1 0h2m3 0h1m1 0h2M1 27.5h7m1 0h1m1 0h1m3 0h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m1 0h3m4 0h1m1 0h2m1 0h5m3 0h3m1 0h1M1 29.5h1m1 0h3m1 0h1m1 0h6m2 0h2m1 0h1m1 0h8m2 0h2M1 30.5h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h1M1 31.5h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m3 0h1m5 0h1m1 0h2m1 0h3M1 32.5h1m5 0h1m2 0h2m3 0h1m4 0h2m1 0h2m1 0h8M1 33.5h7m1 0h2m1 0h1m1 0h7m3 0h2m2 0h3"/></svg></div><b>🃏 카드 뽑기 도전</b></div></div>
     <div class="qrBtns"><button type="button" id="qrPrint">🖨 인쇄하기</button><button type="button" class="primary" id="qrClose">닫기 ✕</button></div>
   </div>
 </div>
